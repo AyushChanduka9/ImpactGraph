@@ -13,7 +13,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from impactgraph.models import (
-    ContinuityRule, DatasetMetadata, NormalizedDataset, Node, Relationship,
+    AttackScenario, ContinuityRule, DatasetMetadata, NormalizedDataset, Node, Relationship,
     SecurityControl, Zone,
 )
 
@@ -35,7 +35,7 @@ class JsonFixtureAdapter(DatasetAdapter):
     """Reads the standard fixture layout from a directory:
 
     metadata.json, zones.json, nodes.json, relationships.json, controls.json,
-    continuity_rules.json
+    continuity_rules.json, scenarios.json (optional)
     """
 
     def __init__(self, directory: str | Path):
@@ -62,6 +62,7 @@ class JsonFixtureAdapter(DatasetAdapter):
                 relationships=[Relationship(**r) for r in self._read("relationships.json")],
                 controls=[SecurityControl(**c) for c in self._read("controls.json", required=False)],
                 continuity_rules=[ContinuityRule(**c) for c in self._read("continuity_rules.json", required=False)],
+                scenarios=[AttackScenario(**c) for c in self._read("scenarios.json", required=False)],
             )
         except ValidationError as exc:
             raise DatasetLoadError(f"Schema violation in {self.directory}: {exc}") from exc

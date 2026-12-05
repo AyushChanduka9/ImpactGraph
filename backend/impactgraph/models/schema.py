@@ -188,6 +188,65 @@ class ContinuityRule(BaseModel):
     allowed_edge_types: list[RelationshipType] = Field(default_factory=list)
     relationship_types: list[RelationshipType] = Field(default_factory=list)
 
+PERMISSION_RANK = {"none": 0, "read": 1, "write": 2, "execute": 2, "admin": 3}
+
+
+class EntryPoint(BaseModel):
+    node: str
+    initial_probability: float = Field(ge=0, le=1, description="HYPOTHETICAL P(entry node compromised) per trial")
+    rationale: str = ""
+
+
+class VulnerabilityConditions(BaseModel):
+    """How vulnerabilities on a *target* node raise hop success probability (never CVSS-as-probability)."""
+
+    enabled: bool = True
+    max_uplift: float = Field(0.5, ge=0, le=1, description="HYPOTHETICAL max per-vulnerability exploit success")
+    unexploited_maturity_factor: float = Field(0.35, ge=0, le=1, description="scale when no public exploit exists")
+
+
+class TransitionRule(BaseModel):
+    """Declares that a relationship type is traversable by the attacker in this scenario.
+
+    ``direction='forward'``: attacker on edge.source may move to edge.target (as stored).
+    ``direction='reverse'``: attacker on edge.target may move to edge.source (e.g. a compromised
+    package reaching the applications that depend on it).
+    """
+
+    id: str
+    relationship_type: RelationshipType
+    direction: str = Field("forward", pattern=r"^(forward|reverse)$")
+    min_permission: Permission = Permission.NONE
+    source_types: list[NodeType] = Field(default_factory=list, description="attacker-side node types (empty = any)")
+    target_types: list[NodeType] = Field(default_factory=list, description="victim-side node types (empty = any)")
+    requires_network_path: bool = Field(False, description="logical channel also needs a network_connection path")
+    base_probability_override: Optional[float] = Field(None, ge=0, le=1)
+    default_probability: float = Field(0.1, ge=0, le=1, description="used when the edge carries no probability")
+    probability_scale: float = Field(1.0, ge=0)
+    rationale: str = ""
+
+
+class AttackScenario(BaseModel):
+    id: str
+    name: str
+    category: str
+    description: str
+    mitre_techniques: list[str] = Field(default_factory=list)
+    entry_points: list[EntryPoint]
+    applicable_node_types: list[NodeType]
+    transition_rules: list[TransitionRule]
+    preconditions: list[str] = Field(default_factory=list)
+    required_permissions: list[str] = Field(default_factory=list)
+    condition_probabilities: dict[str, float] = Field(
+        default_factory=dict,
+        description="HYPOTHETICAL P(attacker satisfies an edge 'requires' condition); missing = unsatisfiable")
+    vulnerability_conditions: VulnerabilityConditions = Field(default_factory=VulnerabilityConditions)
+    probability_scale: float = Field(1.0, ge=0)
+    relevant_control_types: list[ControlType] = Field(default_factory=list)
+    target_assets: list[str] = Field(default_factory=list)
+    potential_impact: list[str] = Field(default_factory=list)
+    assumptions: str = "All probabilities are HYPOTHETICAL model assumptions, not measured values."
+
 
 class DatasetMetadata(BaseModel):
     dataset_id: str
@@ -207,6 +266,7 @@ class NormalizedDataset(BaseModel):
     relationships: list[Relationship]
     controls: list[SecurityControl] = Field(default_factory=list)
     continuity_rules: list[ContinuityRule] = Field(default_factory=list)
+    scenarios: list[AttackScenario] = Field(default_factory=list)
 
     def fingerprint(self) -> str:
         """Stable SHA-256 of the canonical JSON; identifies a dataset snapshot."""

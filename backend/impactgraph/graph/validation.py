@@ -162,6 +162,29 @@ def validate_dataset(ds: NormalizedDataset) -> ValidationReport:
         if rule.kind == "required_dependencies" and not rule.relationship_types:
             rep.error(f"Continuity rule {rule.id}: required_dependencies rule needs relationship_types")
 
+    # attack scenarios
+    for d in _dups([sc.id for sc in ds.scenarios]):
+        rep.error(f"Duplicate scenario id: {d}")
+    for sc in ds.scenarios:
+        applicable = set(sc.applicable_node_types)
+        if not sc.entry_points:
+            rep.error(f"Scenario {sc.id}: no entry points")
+        for ep in sc.entry_points:
+            if ep.node not in nodes:
+                rep.error(f"Scenario {sc.id}: unknown entry node '{ep.node}'")
+            elif nodes[ep.node].type not in applicable:
+                rep.error(f"Scenario {sc.id}: entry node '{ep.node}' has non-applicable type {nodes[ep.node].type}")
+        for nid in sc.target_assets:
+            if nid not in nodes:
+                rep.error(f"Scenario {sc.id}: unknown target asset '{nid}'")
+        for d in _dups([r.id for r in sc.transition_rules]):
+            rep.error(f"Scenario {sc.id}: duplicate transition rule id {d}")
+        for k, v in sc.condition_probabilities.items():
+            if not 0 <= v <= 1:
+                rep.error(f"Scenario {sc.id}: condition probability '{k}' out of range")
+        if not sc.transition_rules:
+            rep.error(f"Scenario {sc.id}: no transition rules")
+
     # structural warnings
     touched = {r.source for r in ds.relationships} | {r.target for r in ds.relationships}
     for nid in nodes:
