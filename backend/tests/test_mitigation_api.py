@@ -235,3 +235,26 @@ def test_simulation_listing_and_cors():
     assert lst and lst[0]["scenario_id"] == "sc-faculty-credential" and lst[0]["trials"] == 100 and lst[0]["seed"] == 77
     h = c.options("/api/scenarios", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"})
     assert h.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+# ---------------------------------------------------------------- explicit demo reset (milestone 5)
+def test_reset_requires_confirmation_and_restores_baseline():
+    r = upload(sample("sample_nodejs_student_portal.cdx.json")).json()
+    assert r["graph"]["nodes"] == 157
+    assert c.delete("/api/sboms").status_code == 400 and len(c.get("/api/sboms").json()) == 1  # nothing deleted silently
+    out = c.delete("/api/sboms?confirm=true").json()
+    assert out["removed"] == [r["sbom_id"]] and out["graph"] == {"nodes": 107, "edges": 492}
+    assert c.get("/api/sboms").json() == [] and c.delete("/api/sboms?confirm=true").json()["removed"] == []
+
+
+def test_clear_simulations_requires_confirmation():
+    c.post("/api/simulations/run", json={"scenario_id": "sc-student-device", "trials": 50})
+    assert c.delete("/api/simulations").status_code == 400 and c.get("/api/simulations").json()
+    assert c.delete("/api/simulations?confirm=true").json()["cleared"] >= 1 and c.get("/api/simulations").json() == []
+
+
+def test_cors_allows_any_loopback_port_only():
+    ok = c.options("/api/graph", headers={"Origin": "http://localhost:4180", "Access-Control-Request-Method": "GET"})
+    assert ok.headers.get("access-control-allow-origin") == "http://localhost:4180"
+    bad = c.options("/api/graph", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
+    assert "access-control-allow-origin" not in bad.headers

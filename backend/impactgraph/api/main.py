@@ -1,6 +1,7 @@
 """ImpactGraph FastAPI app: dataset/graph, scenarios, simulations (see routes_sbom / routes_mitigation for SBOM and mitigation)."""
 from __future__ import annotations
 
+import os
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
@@ -16,8 +17,10 @@ from impactgraph.simulation import (MAX_TRIALS, SimulationConfig, compare, defau
                                     run_simulation)
 
 app = FastAPI(title="ImpactGraph API", version=__version__)
-# local development: the Vite dev server (and its preview) run on another origin
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"],
+# local development: the Vite dev server / preview run on another origin; only loopback origins (any port) are allowed.
+# Extra origins can be added with IMPACTGRAPH_CORS_ORIGINS="https://a.example,https://b.example".
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"^http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$",
+                   allow_origins=[o for o in os.environ.get("IMPACTGRAPH_CORS_ORIGINS", "").split(",") if o],
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(routes_sbom.router)
 app.include_router(routes_mitigation.router)
@@ -115,6 +118,16 @@ def list_simulations():
                     "probability_reach_critical_asset": r["summary"]["probability_reach_critical_asset"],
                     "expected_impact_score": r["summary"]["expected_impact_score"], "total_seconds": r["timing"]["total_seconds"]})
     return out
+
+
+@app.delete("/api/simulations")
+def clear_simulations(confirm: bool = False):
+    """Explicitly clear the in-memory run history (demo reset). Requires ?confirm=true."""
+    if not confirm:
+        raise HTTPException(400, "This clears all stored simulation results. Repeat with ?confirm=true to proceed.")
+    n = len(_RESULTS)
+    _RESULTS.clear()
+    return {"cleared": n}
 
 
 @app.get("/api/simulations/{simulation_id}")

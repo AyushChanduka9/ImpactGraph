@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from impactgraph.sbom import (SBOMImportError, SBOMValidationError, delete_record, get_record, import_sbom, list_records)
+from impactgraph.sbom import (SBOMImportError, SBOMValidationError, delete_all, delete_record, get_record, import_sbom, list_records)
 
 from .schemas import SBOMListItem, SBOMUploadRequest, SBOMUploadResponse
 from .state import _bundle, base_dataset
@@ -65,6 +65,16 @@ def get_sbom(sbom_id: str):
     if rec is None:
         raise HTTPException(404, "SBOM not found")
     return rec.model_dump(mode="json")
+
+
+@router.delete("")
+def reset_imports(confirm: bool = False):
+    """Explicit reset to the base (107-node) dataset: removes ALL persisted SBOM imports. Requires ?confirm=true."""
+    if not confirm:
+        raise HTTPException(400, "This removes every imported SBOM and restores the 107-node baseline. Repeat with ?confirm=true to proceed.")
+    removed = delete_all()
+    g = _bundle().graph
+    return {"removed": removed, "graph": {"nodes": g.number_of_nodes(), "edges": g.number_of_edges()}}
 
 
 @router.delete("/{sbom_id}")

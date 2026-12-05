@@ -45,6 +45,15 @@ def delete_record(sbom_id: str) -> bool:
     return False
 
 
+def delete_all() -> list[str]:
+    """Remove every persisted import (restores the base dataset). Returns the removed SBOM ids."""
+    ids = []
+    for p in sorted(data_dir().glob("sbom-*.json")):
+        ids.append(p.stem)
+        p.unlink()
+    return ids
+
+
 def merged_dataset(base: NormalizedDataset) -> NormalizedDataset:
     """Base dataset + every persisted SBOM import re-applied in sequence order."""
     ds = base

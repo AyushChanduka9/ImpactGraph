@@ -58,6 +58,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .chk { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0; } .chk small { color: var(--faint); display: block; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; } @media (max-width: 1200px) { .split { grid-template-columns: 1fr; } }
 .cfg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.split3 { display: grid; gap: 12px; grid-template-columns: 240px minmax(0, 1fr) 340px; align-items: start; }
-@media (max-width: 1280px) { .split3 { grid-template-columns: 230px minmax(0, 1fr); } .split3 > .card { grid-column: 1 / -1; } }
-@media (max-width: 800px) { .split3 { grid-template-columns: 1fr; } }
+.split3 { display: grid; gap: 12px; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+.split3.withdetails { grid-template-columns: 220px minmax(0, 1fr) 330px; }
+@media (max-width: 1280px) { .split3.withdetails { grid-template-columns: 220px minmax(0, 1fr); } .split3.withdetails > .card:last-child { grid-column: 1 / -1; } }
+@media (max-width: 800px) { .split3, .split3.withdetails { grid-template-columns: 1fr; } }

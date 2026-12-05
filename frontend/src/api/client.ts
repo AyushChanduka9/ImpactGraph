@@ -50,6 +50,8 @@ export const api = {
   uploadSbom: (bom: unknown, application_id: string | null, filename: string) =>
     req<SbomUploadResponse>("POST", "/api/sboms/upload", { bom, application_id, filename }),
   importSample: (name: string, application_id: string | null) => req<SbomUploadResponse>("POST", "/api/sboms/import-sample", { name, application_id }),
+  resetImports: () => req<{ removed: string[]; graph: { nodes: number; edges: number } }>("DELETE", "/api/sboms?confirm=true"),
+  clearSimulations: () => req<{ cleared: number }>("DELETE", "/api/simulations?confirm=true"),
   deleteSbom: (id: string) => req<{ deleted: string }>("DELETE", `/api/sboms/${id}`),
   compareMitigations: (r: { scenario_id: string; trials: number; seed: number; reactive?: ReactiveCfg | null; preventive_controls?: string[] | null; entry_override?: EntryPoint[] | null; rank_controls?: boolean }) =>
     req<CompareResult>("POST", "/api/mitigations/compare", r),

@@ -1,4 +1,4 @@
-# Implementation Status (updated 2026-12-05, after Milestone 4)
+# Implementation Status (updated 2026-12-05, after Milestone 5)
 
 ## Completed - Milestone 1: Foundation
 - Project structure, git repo, requirements, pytest config
@@ -46,6 +46,13 @@
   containment actions with continuity reasons, admissibility tester)
 - Backend additions only for the UI: CORS, GET /api/simulations, GET /api/sboms/samples, POST /api/sboms/import-sample (+2 tests; 169 backend tests pass)
 - Verified by driving the running app in a browser; no frontend unit-test suite yet
+
+## Completed - Milestone 5: Final integration, validation and demo preparation
+- Clean-clone validation (pip install, pytest, npm install, build, preview, proxy, CORS for any loopback port).
+- Explicit reset: `DELETE /api/sboms?confirm=true`, `DELETE /api/simulations?confirm=true`, CLI `sbom-reset [--yes]`, UI "Reset demo state...".
+- `GET /api/simulations` (run list); Explorer propagation overlay from stored backend runs; aspect-aware graph layout.
+- Browser smoke + accuracy suite: `cd frontend; npm run smoke -- http://localhost:5173` (74 checks; needs local Edge/Chrome).
+- Docs: DEMO_SCRIPT.md, FINAL_TEST_REPORT.md, KNOWN_LIMITATIONS.md. Backend tests: 172 passing.
 
 ## Not started (next milestones)
 1. Sensitivity analysis over assumed probabilities; calibration notes

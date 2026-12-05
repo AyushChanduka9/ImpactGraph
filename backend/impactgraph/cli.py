@@ -130,6 +130,17 @@ def cmd_sbom_import(a):
     return 0
 
 
+def cmd_sbom_reset(a):
+    """Remove every persisted SBOM import (restore the 107-node baseline). Explicit: requires --yes."""
+    from impactgraph.sbom import delete_all, list_records
+    recs = list_records()
+    if not a.yes:
+        print(f"{len(recs)} imported SBOM(s) would be removed: {[r.sbom_id for r in recs]}. Re-run with --yes to proceed.")
+        return 1
+    print("removed:", delete_all() or "nothing to remove")
+    return 0
+
+
 def cmd_sbom_list(a):
     from impactgraph.sbom import list_records
     for r in list_records():
@@ -229,6 +240,7 @@ def main(argv=None) -> int:
         p.set_defaults(fn=fn)
     p = sub.add_parser("sbom-import"); p.add_argument("file"); p.add_argument("--app"); p.set_defaults(fn=cmd_sbom_import)
     sub.add_parser("sbom-list").set_defaults(fn=cmd_sbom_list)
+    p = sub.add_parser("sbom-reset"); p.add_argument("--yes", action="store_true"); p.set_defaults(fn=cmd_sbom_reset)
     p = sub.add_parser("mitigate")
     p.add_argument("scenario"); p.add_argument("--trials", type=int, default=2000); p.add_argument("--seed", type=int, default=42)
     p.add_argument("--json"); p.add_argument("--rank-controls", action="store_true"); p.add_argument("--entry", nargs="*")

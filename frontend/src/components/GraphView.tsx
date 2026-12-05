@@ -17,22 +17,36 @@ export interface GraphViewProps {
 }
 export interface GraphHandle { fit: () => void; focus: (id: string) => void; png: () => string | undefined }
 
-/** Zone-grouped preset layout: each zone is a compound node; members are placed on a grid inside it, zones are shelf-packed. */
-function layout(data: GraphData): Record<string, { x: number; y: number }> {
+/** Zone-grouped preset layout: each zone is a compound node; members are placed on a grid inside it, zones are shelf-packed.
+ *  The shelf width is chosen so the overall drawing has roughly the container's aspect ratio (readable at fit zoom). */
+function layout(data: GraphData, aspect: number): Record<string, { x: number; y: number }> {
   const byZone = new Map<string, string[]>();
   for (const n of data.nodes) { if (!byZone.has(n.zone)) byZone.set(n.zone, []); byZone.get(n.zone)!.push(n.id); }
-  const CW = 118, CH = 74, PAD = 46, MAXW = 1500;
-  const pos: Record<string, { x: number; y: number }> = {};
-  let x = 0, y = 0, rowH = 0;
-  for (const z of data.zones) {
+  const CW = 118, CH = 78, PAD = 46, GAP = 40;
+  const zones = data.zones.map((z) => {
     const ids = (byZone.get(z.id) ?? []).sort();
-    if (!ids.length) continue;
     const cols = Math.max(2, Math.ceil(Math.sqrt(ids.length * 1.6))), rows = Math.ceil(ids.length / cols);
-    const w = cols * CW + PAD, h = rows * CH + PAD;
-    if (x + w > MAXW && x > 0) { x = 0; y += rowH + 50; rowH = 0; }
-    ids.forEach((id, i) => { pos[id] = { x: x + PAD / 2 + (i % cols) * CW + CW / 2, y: y + PAD / 2 + 12 + Math.floor(i / cols) * CH + CH / 2 }; });
-    x += w + 40; rowH = Math.max(rowH, h + 12);
+    return { ids, cols, w: cols * CW + PAD, h: rows * CH + PAD + 12 };
+  }).filter((z) => z.ids.length);
+  const pack = (maxw: number) => {
+    let x = 0, y = 0, rowH = 0, W = 0;
+    const at: { x: number; y: number }[] = [];
+    for (const z of zones) {
+      if (x + z.w > maxw && x > 0) { x = 0; y += rowH + 50; rowH = 0; }
+      at.push({ x, y }); x += z.w + GAP; W = Math.max(W, x - GAP); rowH = Math.max(rowH, z.h);
+    }
+    return { at, W, H: y + rowH };
+  };
+  let best = pack(1500), bestScore = Infinity;
+  for (let mw = 500; mw <= 6000; mw += 100) {
+    const p = pack(mw);
+    const score = Math.abs(Math.log(p.W / p.H / aspect)) + 0.0000005 * p.W * p.H;
+    if (score < bestScore) { bestScore = score; best = p; }
   }
+  const pos: Record<string, { x: number; y: number }> = {};
+  zones.forEach((z, i) => z.ids.forEach((id, j) => {
+    pos[id] = { x: best.at[i].x + PAD / 2 + (j % z.cols) * CW + CW / 2, y: best.at[i].y + PAD / 2 + 12 + Math.floor(j / z.cols) * CH + CH / 2 };
+  }));
   return pos;
 }
 
@@ -43,7 +57,9 @@ const GraphView = forwardRef<GraphHandle, GraphViewProps>(function GraphView(pro
   const allRef = useRef<cytoscape.Collection>();
   const [visTick, setVisTick] = useState(0);
   const cb = useRef(props); cb.current = props;
-  const positions = useMemo(() => layout(data), [data]);
+  const [aspect, setAspect] = useState(1.7);
+  useEffect(() => { const b = box.current; if (b && b.clientHeight) setAspect(Math.min(3, Math.max(0.8, b.clientWidth / b.clientHeight))); }, [data]);
+  const positions = useMemo(() => layout(data, aspect), [data, aspect]);
 
   useImperativeHandle(ref, () => ({
     fit: () => cyRef.current?.fit(undefined, 30),
