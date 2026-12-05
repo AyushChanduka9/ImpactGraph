@@ -169,3 +169,17 @@ export interface Admissibility {
   admissible: boolean; violations: { rule_id: string; rule: string; reason: string }[]; network_cut_fraction: number;
   paths_total: number; paths_preserved: number; rules_total: number; rules_satisfied: number; explanation: string;
 }
+
+// ---- ML detection (SYNTHETIC telemetry; models trained on synthetic data)
+export interface MlRecord { record_id: string; timestamp: string; component_id: string; features: Record<string, number>; synthetic: boolean; synthetic_ground_truth?: string | null }
+export interface MlDetection { record_id: string; component_id: string; timestamp: string; anomaly_score: number; anomaly_flag: boolean; node_class: string; top_deviations: { feature: string; z_score_vs_normal_baseline: number }[] }
+export interface MlClassification { record_id: string; component_id: string; timestamp: string; predicted_attack_category: string; confidence: number; class_probabilities: Record<string, number> }
+export interface MlAlert { alert_id: string; timestamp: string; component_id: string; component_name: string; anomaly_score: number; anomaly_flag: boolean; predicted_attack_category: string; confidence: number; recommended_scenario: string | null; source_model: string; class_probabilities: Record<string, number>; top_deviations: MlDetection["top_deviations"]; trigger_eligible: boolean; trigger_reason: string; status: string; simulation_id: string | null; disclaimer: string }
+export interface MlStatus {
+  loaded: boolean; trained: boolean; trained_at?: string; contamination?: number; seed?: number; n_train?: number; n_test?: number; features: string[]; classes: string[];
+  provenance: { training_data: string; public_datasets_used: string[]; note: string };
+  metrics?: { data: string;
+    isolation_forest: { precision: number; recall: number; f1: number; roc_auc: number; false_positive_rate: number; flagged_fraction: number; detection_rate_by_class: Record<string, number> };
+    random_forest: { accuracy: number; macro_f1: number; per_class: Record<string, { precision: number; recall: number; f1: number; support: number }>; confusion_matrix: { labels: string[]; rows_true_cols_predicted: number[][] } } };
+}
+export interface MlTriggerResult { alert: MlAlert; simulation_id: string; scenario_id: string; entry_point: { node: string; initial_probability: number }; summary: { expected_compromised_components: number; probability_reach_critical_asset: number; expected_impact_score: number } }

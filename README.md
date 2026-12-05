@@ -7,7 +7,7 @@ and compare preventive/reactive mitigations. See [CLAUDE.md](CLAUDE.md) and [doc
 > **All bundled data is SYNTHETIC and HYPOTHETICAL. It is not RVCE infrastructure.** Probabilities and control
 > effectiveness values are modelling assumptions, not measurements.
 
-**Status:** Milestones 1-5 done (M5 = validation, reset, demo; see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)). Earlier: Milestones 1-3: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
+**Status:** Milestones 1-6 done (M6 = ML anomaly detection + attack classification feeding alerts into the existing scenarios, see [docs/ML_DETECTION.md](docs/ML_DETECTION.md); trained on SYNTHETIC data only). Earlier: Milestones 1-5 (M5 = validation, reset, demo; see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)). Earlier: Milestones 1-3: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
 containment, availability/continuity analysis and five-strategy mitigation comparison (see
 [docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)), plus Milestone 4: a React + Vite + TypeScript + Cytoscape.js dashboard in
 `frontend/` (see [frontend/README.md](frontend/README.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
@@ -76,6 +76,11 @@ Production-style build: `npm run build` then `npm run preview` (port 4173). Set 
 UI: sidebar **Reset demo state...** (asks for confirmation). CLI: `python -m impactgraph.cli sbom-reset` (lists) / `--yes` (removes).
 API: `DELETE /api/sboms?confirm=true` and `DELETE /api/simulations?confirm=true`. Nothing is removed without confirmation.
 Browser smoke test: `cd frontend; npm run smoke -- http://localhost:5173` (needs Edge/Chrome; set `BROWSER` to its path if not auto-found).
+
+## ML detection (Milestone 6)
+
+Needs `scikit-learn` and `joblib` (in `requirements.txt`). Models train automatically on first use (~3 s) into `backend/model_store/`.
+Dashboard: **ML Detection** page (generate synthetic telemetry -> detect -> classify -> alerts -> confirm -> Monte Carlo). API: `/api/ml/*`.
 
 ## Layout
 

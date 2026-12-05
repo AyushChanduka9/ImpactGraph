@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from impactgraph import __version__
-from . import routes_mitigation, routes_sbom
+from . import routes_mitigation, routes_ml, routes_sbom
 from .state import MAX_STORED as _MAX_STORED, RESULTS as _RESULTS, _bundle
 from impactgraph.continuity import check_continuity
 from impactgraph.graph import summarize
@@ -24,6 +24,7 @@ app.add_middleware(CORSMiddleware, allow_origin_regex=r"^http://(localhost|127\.
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(routes_sbom.router)
 app.include_router(routes_mitigation.router)
+app.include_router(routes_ml.router)
 
 
 @app.get("/health")

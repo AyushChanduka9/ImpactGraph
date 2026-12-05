@@ -15,3 +15,11 @@
   Docker Compose is not yet provided.
 - **Graph layout** is a zone-grouped preset layout, tuned for ≥1366×768; very small windows collapse panels instead of reflowing the graph.
 - Stale `:8000`/`:5173` dev processes from earlier sessions can serve old code; stop them before the demo.
+
+## ML detection (Milestone 6)
+- Models are trained and evaluated on **synthetic** telemetry from one generator; reported metrics reflect the generator's assumptions, not real networks. UNSW-NB15 / CICIDS2017 were not used.
+- Train and test share the same 107 node ids and the same generator; no unseen-node generalisation is measured. The Random Forest sees the node class, so it partly learns "which category fits which component".
+- Isolation Forest flags ~5% of normal telemetry (by design of contamination = 0.05) and benign spikes; every alert needs human review. Weak (stealthy) attacks are missed (recall ~0.75-0.86).
+- Alerts are stored in memory (lost on backend restart); trained models persist in `backend/model_store/`.
+- Telemetry is one window per component (no time-series modelling); imported SBOM package nodes receive the "package" profile.
+- joblib model files are pickle-based: only load files this application produced.

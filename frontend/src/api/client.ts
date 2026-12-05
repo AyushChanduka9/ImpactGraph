@@ -1,6 +1,6 @@
 import type {
   Admissibility, CompareResult, Control, DatasetInfo, GraphData, ReactiveAction, ReactiveCfg, EntryPoint, Scenario, SbomListItem,
-  SbomRecord, SbomSample, SbomUploadResponse, SimListItem, SimRequest, SimResult,
+  SbomRecord, SbomSample, SbomUploadResponse, SimListItem, SimRequest, SimResult, MlRecord, MlDetection, MlClassification, MlAlert, MlStatus, MlTriggerResult,
 } from "./types";
 
 /** Error carrying the backend's HTTP status and a human-readable detail (FastAPI `detail`, string or structured). */
@@ -55,5 +55,15 @@ export const api = {
   deleteSbom: (id: string) => req<{ deleted: string }>("DELETE", `/api/sboms/${id}`),
   compareMitigations: (r: { scenario_id: string; trials: number; seed: number; reactive?: ReactiveCfg | null; preventive_controls?: string[] | null; entry_override?: EntryPoint[] | null; rank_controls?: boolean }) =>
     req<CompareResult>("POST", "/api/mitigations/compare", r),
+  mlStatus: () => req<MlStatus>("GET", "/api/ml/models/status"),
+  mlTrain: (contamination: number) => req<{ trained: boolean; contamination: number }>("POST", "/api/ml/models/train", { contamination }),
+  mlGenerate: (b: { seed: number; windows?: number; attacks: { component_id: string; category: string; intensity?: number }[] }) =>
+    req<{ count: number; records: MlRecord[] }>("POST", "/api/ml/telemetry/generate", b),
+  mlDetect: (records: MlRecord[]) => req<{ flagged: number; results: MlDetection[] }>("POST", "/api/ml/detect", { records }),
+  mlClassify: (records: MlRecord[]) => req<{ results: MlClassification[] }>("POST", "/api/ml/classify", { records }),
+  mlAlertsGenerate: (records: MlRecord[], min_confidence: number) => req<{ alerts_created: number; alerts: MlAlert[] }>("POST", "/api/ml/alerts/generate", { records, min_confidence }),
+  mlAlerts: () => req<MlAlert[]>("GET", "/api/ml/alerts"),
+  mlClearAlerts: () => req<{ cleared: number }>("DELETE", "/api/ml/alerts?confirm=true"),
+  mlTrigger: (id: string, b: { confirm: boolean; trials: number; seed: number }) => req<MlTriggerResult>("POST", `/api/ml/alerts/${id}/trigger`, b),
   admissibility: (relationships: string[], nodes: string[] = []) => req<Admissibility>("POST", "/api/mitigations/admissibility", { relationships, nodes }),
 };

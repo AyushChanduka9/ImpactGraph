@@ -1,4 +1,4 @@
-# Implementation Status (updated 2026-12-05, after Milestone 5)
+# Implementation Status (updated 2026-12-05, after Milestone 6)
 
 ## Completed - Milestone 1: Foundation
 - Project structure, git repo, requirements, pytest config
@@ -53,6 +53,11 @@
 - `GET /api/simulations` (run list); Explorer propagation overlay from stored backend runs; aspect-aware graph layout.
 - Browser smoke + accuracy suite: `cd frontend; npm run smoke -- http://localhost:5173` (74 checks; needs local Edge/Chrome).
 - Docs: DEMO_SCRIPT.md, FINAL_TEST_REPORT.md, KNOWN_LIMITATIONS.md. Backend tests: 172 passing.
+
+## Completed - Milestone 6: ML detection and alert integration (docs/ML_DETECTION.md)
+- `backend/impactgraph/ml/`: synthetic telemetry generator, feature validation/preprocessing, Isolation Forest, Random Forest, persistence, alert schema + scenario mapping.
+- `/api/ml/*` endpoints; user-confirmed alert -> existing Monte Carlo trigger; **ML Detection** dashboard page.
+- Tests: 201 backend (172 existing + 29 ML); browser smoke 86 (74 existing + 12 ML). Public datasets NOT used (synthetic only, labelled).
 
 ## Not started (next milestones)
 1. Sensitivity analysis over assumed probabilities; calibration notes

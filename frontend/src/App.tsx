@@ -6,9 +6,10 @@ import Explorer from "./pages/Explorer";
 import Simulator from "./pages/Simulator";
 import SupplyChain from "./pages/SupplyChain";
 import Mitigation from "./pages/Mitigation";
+import MlDetection from "./pages/MlDetection";
 
 const PAGES = [
-  ["overview", "Overview"], ["explorer", "Network Explorer"], ["simulator", "Attack Simulator"], ["supply", "Supply Chain"], ["mitigation", "Mitigation & Risk"],
+  ["overview", "Overview"], ["explorer", "Network Explorer"], ["simulator", "Attack Simulator"], ["supply", "Supply Chain"], ["mitigation", "Mitigation & Risk"], ["ml", "ML Detection"],
 ] as const;
 type PageId = (typeof PAGES)[number][0];
 
@@ -29,7 +30,7 @@ function Shell() {
       if (!window.confirm(`Reset the demo to the clean synthetic baseline?
 
 This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) and clears ${runs.length} stored simulation run(s). It cannot be undone.`)) return;
-      const r = await api.resetImports(); await api.clearSimulations();
+      const r = await api.resetImports(); await api.clearSimulations(); await api.mlClearAlerts();
       setResetMsg(`Reset done: ${r.removed.length} SBOM(s) removed; graph is ${r.graph.nodes} nodes / ${r.graph.edges} edges.`);
       reload(); setEpoch((e) => e + 1); setHandoff(null);
     } catch (e) { setResetMsg(`Reset failed: ${(e as Error).message}`); }
@@ -57,6 +58,7 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
         {page === "simulator" && <Simulator handoff={handoff} />}
         {page === "supply" && <SupplyChain go={go} />}
         {page === "mitigation" && <Mitigation />}
+        {page === "ml" && <MlDetection />}
       </main>
     </div>
   );

@@ -62,7 +62,7 @@ try {
   await newPage();
   await page.goto(BASE, { waitUntil: "networkidle0" });
   check("app shell renders (no blank screen)", (await text("body")).length > 200 && (await text(".side")).includes("Overview"));
-  for (const [label, h1] of [["Overview", "Overview"], ["Network Explorer", "Network Explorer"], ["Attack Simulator", "Attack Simulator"], ["Supply Chain", "Supply Chain"], ["Mitigation & Risk", "Mitigation & Risk Analysis"]]) {
+  for (const [label, h1] of [["Overview", "Overview"], ["Network Explorer", "Network Explorer"], ["Attack Simulator", "Attack Simulator"], ["Supply Chain", "Supply Chain"], ["Mitigation & Risk", "Mitigation & Risk Analysis"], ["ML Detection", "ML Detection"]]) {
     await nav(label); await sleep(700);
     const t = await text("main");
     check(`page loads: ${label}`, t.includes(h1) && t.length > 300, `${t.length} chars`);
@@ -155,6 +155,38 @@ try {
   check("Explorer: propagation overlay loads the selected backend run", (await text("main")).includes(`backend run ${rrun.simulation_id}`) && (await graphNodes()).canvases >= 1);
   await page.evaluate(() => [...document.querySelectorAll("label.chk")].find((l) => l.textContent.startsWith("Application")).querySelector("input").click()); await sleep(500);
   noErrors("explorer overlay + filter");
+  await nav("Attack Simulator");
+
+  // ---------- ML detection workflow: telemetry -> IF -> RF -> alert -> user confirmation -> Monte Carlo
+  await api("DELETE", "/api/ml/alerts?confirm=true"); await api("DELETE", "/api/simulations?confirm=true");
+  await nav("ML Detection"); await sleep(800);
+  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => /^(Retrain|Train)/.test(b.textContent.trim())).click()); await waitFor(() => document.body.innerText.toLowerCase().includes("isolation forest f1"), null, 60000);
+  check("ML page loads with model metrics", (await text("main")).toLowerCase().includes("isolation forest f1") && (await text("main")).includes("SYNTHETIC"));
+  await setInput("Scenario preset", "student");
+  await clickBtn("Generate telemetry"); await waitFor(() => document.body.innerText.includes("synthetic records"));
+  await clickBtn("Run anomaly detection"); await clickBtn("Run attack classification");
+  check("ML: detection table shows the injected component", await waitFor(() => [...document.querySelectorAll("table tr")].some((r) => r.innerText.startsWith("stu-ep-byod") && /suspicious_student_endpoint/.test(r.innerText))));
+  const rowTxt = await page.evaluate(() => [...document.querySelectorAll("table tr")].find((r) => r.innerText.startsWith("stu-ep-byod")).innerText);
+  const gtel = (await api("POST", "/api/ml/telemetry/generate", { seed: 7, attacks: [{ component_id: "stu-ep-byod", category: "suspicious_student_endpoint", intensity: 1 }] })).json.records;
+  const apiDet = (await api("POST", "/api/ml/detect", { records: gtel })).json.results.find((r) => r.component_id === "stu-ep-byod");
+  check("ML: UI anomaly score equals backend value", rowTxt.includes(apiDet.anomaly_score.toFixed(3)), `${apiDet.anomaly_score.toFixed(3)} in "${rowTxt.replace(/\s+/g, " ").slice(0, 80)}"`);
+  await clickBtn("Generate alerts");
+  check("ML: alert listed with recommended scenario", await waitFor(() => [...document.querySelectorAll("table tr")].some((r) => r.innerText.includes("al-") && r.innerText.includes("stu-ep-byod") && r.innerText.includes("Review"))));
+  check("ML: alert creation did not mark anything compromised (status pending, no simulation)", (await api("GET", "/api/ml/alerts")).json.every((a) => a.status === "pending_review" && a.simulation_id === null) && (await api("GET", "/api/simulations")).json.length === 0);
+  await page.evaluate(() => [...document.querySelectorAll("table tr")].find((r) => r.innerText.includes("stu-ep-byod") && r.innerText.includes("Review")).querySelector("button").click());
+  await sleep(300);
+  check("ML: launch disabled until the user confirms", await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.startsWith("Launch Monte Carlo")).disabled));
+  await page.evaluate(() => document.querySelector(".card .chk input[type=checkbox]").click()); await sleep(200);
+  await clickBtn("Launch Monte Carlo"); 
+  check("ML: confirmed alert launches the Monte Carlo run", await waitFor(() => document.body.innerText.toLowerCase().includes("simulation launched from alert"), null, 60000), await page.evaluate(() => document.querySelector(".err")?.innerText ?? ""));
+  const sims = (await api("GET", "/api/simulations")).json;
+  check("ML: exactly one stored run, scenario sc-student-device", sims.length === 1 && sims[0].scenario_id === "sc-student-device", JSON.stringify(sims.map((x) => x.scenario_id)));
+  const mlv = (await stat("Expected compromised"))?.v;
+  check("ML: displayed expected-compromised equals the stored run", mlv === sims[0].expected_compromised_components.toFixed(2), `${mlv}`);
+  const noconf = await api("POST", `/api/ml/alerts/${(await api("GET", "/api/ml/alerts")).json[0].alert_id}/trigger`, {});
+  check("ML: trigger without confirmation is refused (400)", noconf.status === 400);
+  noErrors("ML detection workflow");
+  await api("DELETE", "/api/ml/alerts?confirm=true"); await api("DELETE", "/api/simulations?confirm=true");
   await nav("Attack Simulator");
 
   // ---------- invalid input handling
