@@ -34,6 +34,7 @@ def build_graph(dataset: NormalizedDataset, validate: bool = True) -> GraphBundl
         fingerprint=dataset.fingerprint(),
         zones={z.id: z.model_dump(mode="json") for z in dataset.zones},
         controls={c.id: c.model_dump(mode="json") for c in dataset.controls},
+        continuity_rules=list(dataset.continuity_rules),
     )
 
     for n in dataset.nodes:

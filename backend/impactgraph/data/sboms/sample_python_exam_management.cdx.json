@@ -1,0 +1,593 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7c1d5a2e-9f40-4b8c-8f1a-1b0d6a7e3c11",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-20T10:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.x (layout only; hand-authored sample)"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "exam-management-root",
+      "type": "application",
+      "name": "exam-management",
+      "version": "2.1.0"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:pypi/asgiref@3.3.4?package-id=47150559ad58483e",
+      "type": "library",
+      "name": "asgiref",
+      "version": "3.3.4",
+      "purl": "pkg:pypi/asgiref@3.3.4",
+      "cpe": "cpe:2.3:a:*:asgiref:3.3.4:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/certifi@2020.12.5?package-id=21c00ce6ede2fa44",
+      "type": "library",
+      "name": "certifi",
+      "version": "2020.12.5",
+      "purl": "pkg:pypi/certifi@2020.12.5",
+      "cpe": "cpe:2.3:a:*:certifi:2020.12.5:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/chardet@4.0.0?package-id=9821b8c691d4cad2",
+      "type": "library",
+      "name": "chardet",
+      "version": "4.0.0",
+      "purl": "pkg:pypi/chardet@4.0.0",
+      "cpe": "cpe:2.3:a:*:chardet:4.0.0:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/django@3.2.4?package-id=7b3f98e6e6c1fe5c",
+      "type": "library",
+      "name": "django",
+      "version": "3.2.4",
+      "purl": "pkg:pypi/django@3.2.4",
+      "cpe": "cpe:2.3:a:*:django:3.2.4:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/et-xmlfile@1.1.0?package-id=28ea7708d8a5d2a6",
+      "type": "library",
+      "name": "et-xmlfile",
+      "version": "1.1.0",
+      "purl": "pkg:pypi/et-xmlfile@1.1.0",
+      "cpe": "cpe:2.3:a:*:et-xmlfile:1.1.0:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/gunicorn@20.1.0?package-id=ab293e9baa38d0cb",
+      "type": "library",
+      "name": "gunicorn",
+      "version": "20.1.0",
+      "purl": "pkg:pypi/gunicorn@20.1.0",
+      "cpe": "cpe:2.3:a:*:gunicorn:20.1.0:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/idna@2.10?package-id=55b2a80afcdaecb7",
+      "type": "library",
+      "name": "idna",
+      "version": "2.10",
+      "purl": "pkg:pypi/idna@2.10",
+      "cpe": "cpe:2.3:a:*:idna:2.10:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jdcal@1.4.1?package-id=8a2aefcd779ae371",
+      "type": "library",
+      "name": "jdcal",
+      "version": "1.4.1",
+      "purl": "pkg:pypi/jdcal@1.4.1",
+      "cpe": "cpe:2.3:a:*:jdcal:1.4.1:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/openpyxl@3.0.7?package-id=554824ef91b98297",
+      "type": "library",
+      "name": "openpyxl",
+      "version": "3.0.7",
+      "purl": "pkg:pypi/openpyxl@3.0.7",
+      "cpe": "cpe:2.3:a:*:openpyxl:3.0.7:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pillow@8.2.0?package-id=fe27c7add74b0d72",
+      "type": "library",
+      "name": "pillow",
+      "version": "8.2.0",
+      "purl": "pkg:pypi/pillow@8.2.0",
+      "cpe": "cpe:2.3:a:*:pillow:8.2.0:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "HPND"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/psycopg2-binary@2.8.6?package-id=04e133853c959e8b",
+      "type": "library",
+      "name": "psycopg2-binary",
+      "version": "2.8.6",
+      "purl": "pkg:pypi/psycopg2-binary@2.8.6",
+      "cpe": "cpe:2.3:a:*:psycopg2-binary:2.8.6:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pytz@2021.1?package-id=a9adcfdc1c44378f",
+      "type": "library",
+      "name": "pytz",
+      "version": "2021.1",
+      "purl": "pkg:pypi/pytz@2021.1",
+      "cpe": "cpe:2.3:a:*:pytz:2021.1:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/requests@2.25.0?package-id=d15723112c2ddcec",
+      "type": "library",
+      "name": "requests",
+      "version": "2.25.0",
+      "purl": "pkg:pypi/requests@2.25.0",
+      "cpe": "cpe:2.3:a:*:requests:2.25.0:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/sqlparse@0.4.1?package-id=bac0ebb46cc03693",
+      "type": "library",
+      "name": "sqlparse",
+      "version": "0.4.1",
+      "purl": "pkg:pypi/sqlparse@0.4.1",
+      "cpe": "cpe:2.3:a:*:sqlparse:0.4.1:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/urllib3@1.26.4?package-id=0fbb4ab171dae035",
+      "type": "library",
+      "name": "urllib3",
+      "version": "1.26.4",
+      "purl": "pkg:pypi/urllib3@1.26.4",
+      "cpe": "cpe:2.3:a:*:urllib3:1.26.4:*:*:*:*:*:*:*",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "pypi-lock-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "python"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "pypi"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "exam-management-root",
+      "dependsOn": [
+        "pkg:pypi/django@3.2.4?package-id=7b3f98e6e6c1fe5c",
+        "pkg:pypi/gunicorn@20.1.0?package-id=ab293e9baa38d0cb",
+        "pkg:pypi/openpyxl@3.0.7?package-id=554824ef91b98297",
+        "pkg:pypi/pillow@8.2.0?package-id=fe27c7add74b0d72",
+        "pkg:pypi/psycopg2-binary@2.8.6?package-id=04e133853c959e8b",
+        "pkg:pypi/requests@2.25.0?package-id=d15723112c2ddcec"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/asgiref@3.3.4?package-id=47150559ad58483e",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/certifi@2020.12.5?package-id=21c00ce6ede2fa44",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/chardet@4.0.0?package-id=9821b8c691d4cad2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/django@3.2.4?package-id=7b3f98e6e6c1fe5c",
+      "dependsOn": [
+        "pkg:pypi/asgiref@3.3.4?package-id=47150559ad58483e",
+        "pkg:pypi/pytz@2021.1?package-id=a9adcfdc1c44378f",
+        "pkg:pypi/sqlparse@0.4.1?package-id=bac0ebb46cc03693"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/et-xmlfile@1.1.0?package-id=28ea7708d8a5d2a6",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/gunicorn@20.1.0?package-id=ab293e9baa38d0cb",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/idna@2.10?package-id=55b2a80afcdaecb7",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/jdcal@1.4.1?package-id=8a2aefcd779ae371",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/openpyxl@3.0.7?package-id=554824ef91b98297",
+      "dependsOn": [
+        "pkg:pypi/et-xmlfile@1.1.0?package-id=28ea7708d8a5d2a6",
+        "pkg:pypi/jdcal@1.4.1?package-id=8a2aefcd779ae371"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pillow@8.2.0?package-id=fe27c7add74b0d72",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/psycopg2-binary@2.8.6?package-id=04e133853c959e8b",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pytz@2021.1?package-id=a9adcfdc1c44378f",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/requests@2.25.0?package-id=d15723112c2ddcec",
+      "dependsOn": [
+        "pkg:pypi/certifi@2020.12.5?package-id=21c00ce6ede2fa44",
+        "pkg:pypi/chardet@4.0.0?package-id=9821b8c691d4cad2",
+        "pkg:pypi/idna@2.10?package-id=55b2a80afcdaecb7",
+        "pkg:pypi/urllib3@1.26.4?package-id=0fbb4ab171dae035"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/sqlparse@0.4.1?package-id=bac0ebb46cc03693",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/urllib3@1.26.4?package-id=0fbb4ab171dae035",
+      "dependsOn": []
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "SYN-SBOM-0001",
+      "source": {
+        "name": "ImpactGraph-synthetic-demo"
+      },
+      "description": "Synthetic demo finding attached to supplied SBOM (not a real advisory).",
+      "ratings": [
+        {
+          "score": 6.1,
+          "severity": "medium",
+          "method": "CVSSv31"
+        }
+      ],
+      "analysis": {
+        "state": "exploitable"
+      },
+      "recommendation": "Upgrade to a patched release",
+      "affects": [
+        {
+          "ref": "pkg:pypi/pillow@8.2.0?package-id=fe27c7add74b0d72"
+        }
+      ]
+    },
+    {
+      "id": "SYN-SBOM-0002",
+      "source": {
+        "name": "ImpactGraph-synthetic-demo"
+      },
+      "description": "Synthetic demo finding with severity only (not a real advisory).",
+      "ratings": [
+        {
+          "severity": "low"
+        }
+      ],
+      "analysis": {
+        "state": "in_triage"
+      },
+      "affects": [
+        {
+          "ref": "pkg:pypi/sqlparse@0.4.1?package-id=bac0ebb46cc03693"
+        }
+      ]
+    }
+  ]
+}

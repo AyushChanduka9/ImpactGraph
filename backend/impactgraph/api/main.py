@@ -1,28 +1,22 @@
-"""Minimal FastAPI foundation: dataset/graph inspection and continuity checks only.
-
-No simulation endpoints yet (next milestone)."""
+"""ImpactGraph FastAPI app: dataset/graph, scenarios, simulations (see routes_sbom / routes_mitigation for SBOM and mitigation)."""
 from __future__ import annotations
 
-from collections import OrderedDict
-from functools import lru_cache
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from impactgraph import __version__
-from impactgraph.adapters import load_dataset
+from . import routes_mitigation, routes_sbom
+from .state import MAX_STORED as _MAX_STORED, RESULTS as _RESULTS, _bundle
 from impactgraph.continuity import check_continuity
-from impactgraph.graph import build_graph, summarize
+from impactgraph.graph import summarize
 from impactgraph.simulation import (MAX_TRIALS, SimulationConfig, compare, default_variants, get_scenario,
                                     run_simulation)
 
 app = FastAPI(title="ImpactGraph API", version=__version__)
-
-
-@lru_cache
-def _bundle(adapter: str = "synthetic_campus"):
-    return build_graph(load_dataset(adapter))
+app.include_router(routes_sbom.router)
+app.include_router(routes_mitigation.router)
 
 
 @app.get("/health")
@@ -62,8 +56,6 @@ def continuity():
 
 
 # ---------------------------------------------------------------- scenarios & simulation
-_RESULTS: "OrderedDict[str, dict]" = OrderedDict()  # in-memory store (bounded); results are deterministic per (dataset, config)
-_MAX_STORED = 100
 
 
 def _scenario_or_404(sid: str):

@@ -159,6 +159,8 @@ class SecurityControl(BaseModel):
     targets_zones: list[str] = Field(default_factory=list)
     targets_relationships: list[str] = Field(default_factory=list)
     assumed_effectiveness: float = Field(ge=0, le=1, description="HYPOTHETICAL risk reduction assumption")
+    implementation_cost: float = Field(0, ge=0, description="HYPOTHETICAL relative effort units (0 = already deployed / sunk)")
+    operational_impact: float = Field(0, ge=0, le=1, description="HYPOTHETICAL usability/operations burden index 0-1")
     parameters: dict[str, Any] = Field(default_factory=dict)
     description: str = ""
 

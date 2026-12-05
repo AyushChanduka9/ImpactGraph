@@ -1,3 +1,9 @@
+import os
+import tempfile
+
+# isolate the local SBOM store from the developer's data before anything imports the API
+os.environ["IMPACTGRAPH_DATA_DIR"] = tempfile.mkdtemp(prefix="impactgraph-test-")
+
 import pytest
 
 from impactgraph.adapters import load_dataset

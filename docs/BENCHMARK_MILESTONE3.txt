@@ -1,0 +1,33 @@
+scenario                    trials      mode transitions  total s  trials s  ms/trial
+sc-student-device             2000    static         374    0.102     0.087    0.0434
+sc-student-device             2000   neutral         374    0.252     0.166    0.0832
+sc-student-device             2000  reactive         374    0.275     0.147    0.0736
+                              2000  overhead                         +0.080    +91.7%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-student-device            10000    static         374    0.687     0.680    0.0680
+sc-student-device            10000   neutral         374    0.840     0.729    0.0729
+sc-student-device            10000  reactive         374    0.868     0.688    0.0688
+                             10000  overhead                         +0.049     +7.2%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-faculty-credential         2000    static         220    0.056     0.052    0.0262
+sc-faculty-credential         2000   neutral         220    0.110     0.082    0.0411
+sc-faculty-credential         2000  reactive         220    0.097     0.059    0.0293
+                              2000  overhead                         +0.030    +57.0%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-faculty-credential        10000    static         220    0.338     0.329    0.0329
+sc-faculty-credential        10000   neutral         220    0.473     0.442    0.0442
+sc-faculty-credential        10000  reactive         220    0.584     0.540    0.0540
+                             10000  overhead                         +0.113    +34.4%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-dependency-compromise      2000    static         410    0.126     0.112    0.0561
+sc-dependency-compromise      2000   neutral         410    0.260     0.141    0.0705
+sc-dependency-compromise      2000  reactive         410    0.253     0.160    0.0802
+                              2000  overhead                         +0.029    +25.8%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-dependency-compromise     10000    static         410    0.629     0.620    0.0620
+sc-dependency-compromise     10000   neutral         410    0.862     0.775    0.0775
+sc-dependency-compromise     10000  reactive         410    0.739     0.624    0.0624
+                             10000  overhead                         +0.155    +25.1%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-vendor-compromise          2000    static         446    0.107     0.092    0.0460
+sc-vendor-compromise          2000   neutral         446    0.179     0.094    0.0472
+sc-vendor-compromise          2000  reactive         446    0.302     0.160    0.0802
+                              2000  overhead                         +0.002     +2.7%  <- time-model trial-loop overhead (same cascade, effectiveness 0)
+sc-vendor-compromise         10000    static         446    0.621     0.614    0.0614
+sc-vendor-compromise         10000   neutral         446    0.799     0.666    0.0666
+sc-vendor-compromise         10000  reactive         446    0.894     0.736    0.0736
+                             10000  overhead                         +0.052     +8.4%  <- time-model trial-loop overhead (same cascade, effectiveness 0)

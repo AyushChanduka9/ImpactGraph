@@ -1,4 +1,4 @@
-# Implementation Status (updated 2026-12-05, after Milestone 2)
+# Implementation Status (updated 2026-12-05, after Milestone 3)
 
 ## Completed - Milestone 1: Foundation
 - Project structure, git repo, requirements, pytest config
@@ -22,16 +22,33 @@
 - CLI: summary, scenarios, simulate, compare, benchmark
 - 88 tests passing (39 foundation + 49 new); benchmark 2,000 trials in 0.07-0.15 s, 10,000 in 0.4-0.7 s on the dev machine
 
+## Completed - Milestone 3: SBOM ingestion + complete mitigation engine (see docs/SIMULATION_MODEL.md sections 9-14)
+- CycloneDX 1.4-1.6 JSON import: validation, PURL canonicalisation, direct/transitive classification, nested components, duplicates,
+  unresolved/invalid relationships, supplied-vulnerability metadata only, association with a college application,
+  duplicate-import prevention, local persistence, merge into the normalized graph (consumer -> package; package -> consumer propagation)
+- 2 sample SBOMs (Syft layout, hand-authored - Syft unavailable), generator script
+- Time-based reactive containment: 5 steps, configurable delays/effectiveness/trigger/scope, 5 containment actions,
+  paired counterfactual, sample timeline
+- Continuity guard (hard rules, essential relationships, <=50% network cut) and a separate availability analysis
+- Five-strategy mitigation comparison with paired seeds, transparent ranking (impact, cost, ops, Pareto), per-control marginal ranking
+- API: POST /api/sboms/upload, GET /api/sboms[/{id}], DELETE, POST /api/mitigations/compare, /api/mitigations/admissibility,
+  GET /api/reactive-actions; reactive/entry_override/enforce_continuity on /api/simulations/run
+- CLI: sbom-import, sbom-list, mitigate, simulate --reactive/--entry, benchmark --reactive
+- 167 tests passing (88 pre-existing unchanged + 79 new); time-model benchmark in docs/BENCHMARK_MILESTONE3.txt
+- Found and fixed while testing: the continuity guard did not enforce the "<=50% of network connections" limit while compiling
+  containment actions (only when evaluating); it now does
+
 ## Not started (next milestones)
 1. Sensitivity analysis over assumed probabilities; calibration notes
-3. CycloneDX SBOM import + 1-2 sample SBOMs; optional vulnerability inputs
-4. Mitigation engine (preventive/reactive; no-mitigation vs preventive vs reactive vs combined; continuity-preserving)
-5. React + Vite + Cytoscape.js frontend
-6. Docker Compose, SQLite persistence (optional)
+2. React + Vite + Cytoscape.js frontend (including an SBOM upload screen)
+3. Docker Compose, SQLite persistence (optional; SBOMs currently persist as JSON files)
+4. Optional vulnerability feed (OSV) adapter; VEX/reachability-aware dependency probabilities
 
 ## Limitations / open items
-- Reactive controls / time-based containment not modelled yet (listed as ignored in results); see SIMULATION_MODEL.md section 8
-- Results held in memory only (no SQLite persistence yet)
+- Time model is coarse (1 hop = 1 step); detection is a deterministic trigger + assumed probability (SIMULATION_MODEL.md sections 9, 14)
+- Sample SBOMs are hand-authored, not scanner output; imported-package hop probability (0.30) is one global assumption
+- Simulation results are held in memory only; SBOM imports persist as JSON under IMPACTGRAPH_DATA_DIR (no SQLite yet)
+- Greedy admissible cuts are order dependent (deterministic) and not guaranteed maximal
 - Edge probabilities and control effectiveness are unvalidated assumptions.
 - Topology hairpin paths (see PROJECT_SPEC limitations) rely on ACL controls to be suppressed in simulation.
 - RVCE adapter awaits approved, sanitized data.

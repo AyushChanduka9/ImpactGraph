@@ -126,7 +126,7 @@ def resolve_controls(g: nx.MultiDiGraph, sc: AttackScenario, control_set: str, e
     active, ignored = [], []
     for c in sorted(chosen, key=lambda c: c["id"]):
         if c["category"] not in ENFORCED_CATEGORIES:
-            ignored.append({"id": c["id"], "reason": "reactive controls need a time model (not modelled in this milestone)"})
+            ignored.append({"id": c["id"], "reason": "reactive control: enable it through the time-based `reactive` configuration, not control_set/extra_controls"})
         elif c["type"] not in relevant:
             ignored.append({"id": c["id"], "reason": f"control type '{c['type']}' not relevant to scenario"})
         else:

@@ -7,8 +7,9 @@ and compare preventive/reactive mitigations. See [CLAUDE.md](CLAUDE.md) and [doc
 > **All bundled data is SYNTHETIC and HYPOTHETICAL. It is not RVCE infrastructure.** Probabilities and control
 > effectiveness values are modelling assumptions, not measurements.
 
-**Status:** Milestones 1-2 done: foundation + 4 attack scenarios + Monte Carlo propagation engine (see
-[docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)). Reactive mitigation, SBOM import and the frontend are NOT implemented yet
+**Status:** Milestones 1-3 done: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
+containment, availability/continuity analysis and five-strategy mitigation comparison (see
+[docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)). The frontend is NOT implemented yet
 (see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
 
 ## Setup (Windows PowerShell, Python 3.10+)
@@ -34,14 +35,25 @@ python -m impactgraph.cli scenarios
 python -m impactgraph.cli simulate sc-student-device --trials 2000 --seed 42 --controls baseline --json out.json
 python -m impactgraph.cli simulate sc-vendor-compromise --extra ctl-vendor-restriction ctl-mfa-vpn
 python -m impactgraph.cli compare sc-dependency-compromise
-python -m impactgraph.cli benchmark
+python -m impactgraph.cli benchmark --reactive
+
+# SBOM import (CycloneDX JSON), imported packages become part of the graph; set IMPACTGRAPH_DATA_DIR to choose the store
+python -m impactgraph.cli sbom-import impactgraph/data/sboms/sample_nodejs_student_portal.cdx.json --app app-student-portal
+python -m impactgraph.cli sbom-list
+python -m impactgraph.cli simulate sc-dependency-compromise --entry pkg-npm-qs-6-7-0:1.0 --reactive
+
+# reactive containment + five-strategy mitigation comparison (none / baseline / preventive / reactive / combined)
+python -m impactgraph.cli simulate sc-student-device --reactive --detection-delay 2 --response-delay 1
+python -m impactgraph.cli mitigate sc-student-device --rank-controls
 
 # API (docs at http://127.0.0.1:8000/docs)
 python -m uvicorn impactgraph.api.main:app --reload
 ```
 
 Endpoints: `GET /health`, `/api/dataset`, `/api/graph`, `/api/nodes/{id}`, `/api/continuity`, `/api/scenarios`, `/api/scenarios/{id}`,
-`/api/controls`, `POST /api/simulations/run`, `GET /api/simulations/{id}`, `POST /api/simulations/compare`.
+`/api/controls`, `POST /api/simulations/run`, `GET /api/simulations/{id}`, `POST /api/simulations/compare`,
+`POST /api/sboms/upload`, `GET /api/sboms`, `GET /api/sboms/{id}`, `DELETE /api/sboms/{id}`, `POST /api/mitigations/compare`,
+`POST /api/mitigations/admissibility`, `GET /api/reactive-actions`.
 Example body: `{"scenario_id": "sc-student-device", "trials": 2000, "seed": 42, "control_set": "baseline", "extra_controls": []}`.
 
 ## Layout
@@ -53,10 +65,12 @@ backend/impactgraph/
   data/synthetic_campus/   JSON fixtures (metadata, zones, nodes, relationships, controls, continuity_rules)
   graph/         NetworkX MultiDiGraph builder, validation, queries
   simulation/    scenarios -> transition layer -> Monte Carlo engine, metrics, comparison
-  continuity/    configurable essential-service-flow checker
+  sbom/          CycloneDX parser, importer, local store
+  continuity/    configurable essential-service-flow checker + admissibility guard
   api/           FastAPI foundation
 backend/tests/   pytest suite
 scripts/generate_synthetic_campus.py   authoring helper that regenerates the fixtures
+scripts/generate_sample_sboms.py       writes the 2 hand-authored sample SBOMs (Syft layout)
 ```
 
 Switching datasets: implement a `DatasetAdapter` returning a `NormalizedDataset` (see `adapters/rvce.py` for the

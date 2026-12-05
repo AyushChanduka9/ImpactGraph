@@ -5,6 +5,10 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from impactgraph.models import EntryPoint
+
+from .reactive import ReactiveConfig
+
 MAX_TRIALS = 10_000
 DEFAULT_TRIALS = 2_000
 #: HYPOTHETICAL asset-importance weights by criticality (1-5); roughly doubling per level.
@@ -23,6 +27,9 @@ class SimulationConfig(BaseModel):
     record_trials: int = Field(3, ge=0, le=20, description="number of real sample trials returned as event logs")
     impact_weights: Optional[dict[int, float]] = None
     include_all_transitions: bool = False
+    reactive: Optional[ReactiveConfig] = Field(None, description="enable time-based reactive containment")
+    entry_override: Optional[list[EntryPoint]] = Field(None, description="replace the scenario's entry points (e.g. an imported package)")
+    enforce_continuity: bool = Field(False, description="reject blocked_relationships that violate hard continuity rules")
 
 
 class NodeResult(BaseModel):
@@ -67,6 +74,8 @@ class SimulationResult(BaseModel):
     top_paths: list[PathResult]
     best_path_per_target: list[PathResult]
     visualization: dict[str, Any]
+    availability: dict[str, Any] = Field(default_factory=dict)
+    reactive: Optional[dict[str, Any]] = None
     timing: dict[str, float]
     model_notice: str = ("All probabilities are HYPOTHETICAL model assumptions; results are simulated "
                          "estimates under those assumptions, not measured real-world likelihoods.")

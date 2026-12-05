@@ -51,3 +51,34 @@ Hypothetical per-edge probabilities are placeholders to be documented/calibrated
 - Topology is directed but does not encode firewall rule detail; e.g. a graph path core -> perimeter -> WAF -> DMZ exists
   topologically and is expected to be suppressed by firewall-ACL controls in the simulation milestone.
 - Edge probabilities are heuristic defaults (type x permission), not calibrated.
+
+## Milestone 3 additions: SBOM ingestion, reactive containment, availability, mitigation comparison
+Full model description: [SIMULATION_MODEL.md](SIMULATION_MODEL.md) sections 9-14.
+
+**Modules added**
+- `impactgraph/sbom/` - `parser.py` (CycloneDX 1.4-1.6 validation/normalisation), `importer.py` (merge into `NormalizedDataset`),
+  `store.py` (local JSON persistence under `IMPACTGRAPH_DATA_DIR`), `models.py` (`NormalizedSBOM`, `ImportSummary`, `SBOMRecord`).
+- `impactgraph/continuity/guard.py` - `evaluate_cut`, `ContinuityGuard` (hard-rule-preserving cut selection).
+- `impactgraph/simulation/{reactive,availability,mitigation}.py`.
+- `impactgraph/api/{state,schemas,routes_sbom,routes_mitigation}.py`.
+- Samples: `data/sboms/sample_nodejs_student_portal.cdx.json`, `sample_python_exam_management.cdx.json` (hand-authored in Syft layout; helper `scripts/generate_sample_sboms.py`).
+
+**Schema additions:** `SecurityControl.implementation_cost`, `operational_impact` (hypothetical); `SimulationConfig.reactive`,
+`entry_override`, `enforce_continuity`; `SimulationResult.availability`, `reactive`.
+
+**API (all new endpoints, existing ones unchanged)**
+| endpoint | purpose |
+|---|---|
+| `POST /api/sboms/upload` `{bom, application_id?, filename?}` | validate + import + persist; returns `summary` (application, total_components, direct_dependencies, transitive_dependencies, vulnerability_findings, new_nodes, matched_components, invalid_relationships, unresolved_components, warnings) |
+| `GET /api/sboms`, `GET /api/sboms/{id}`, `DELETE /api/sboms/{id}` | list / inspect / remove an import |
+| `POST /api/simulations/run` | now accepts `reactive`, `entry_override`, `enforce_continuity`; returns `availability` and `reactive` blocks |
+| `POST /api/simulations/compare` | unchanged (variants validated through `SimulationConfig`) |
+| `POST /api/mitigations/compare` | five-strategy comparison (+ optional `rank_controls`) |
+| `POST /api/mitigations/admissibility` | explained continuity verdict for a proposed cut |
+| `GET /api/controls`, `GET /api/reactive-actions` | 26 dataset controls with cost/ops; the five containment actions |
+
+Invalid input -> HTTP 422 with an explanation (invalid SBOM: `{"message", "errors": [...]}`); unknown scenario/SBOM -> 404.
+There is no frontend upload screen yet (API/CLI only).
+
+**CLI:** `sbom-import <file> [--app ID]`, `sbom-list`, `mitigate <scenario> [--rank-controls]`, `simulate ... --reactive --entry node:p`,
+`benchmark --reactive`.

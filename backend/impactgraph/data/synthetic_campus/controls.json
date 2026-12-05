@@ -12,7 +12,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.6,
   "parameters": {},
-  "description": "Default-deny inbound policy at the perimeter (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Default-deny inbound policy at the perimeter (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-internal-acl",
@@ -27,7 +29,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.45,
   "parameters": {},
-  "description": "Coarse zone-to-zone policy (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Coarse zone-to-zone policy (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-waf",
@@ -42,7 +46,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.35,
   "parameters": {},
-  "description": "Filters common web attacks to public apps (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Filters common web attacks to public apps (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-guest-isolation",
@@ -57,7 +63,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.9,
   "parameters": {},
-  "description": "Guest VLAN has internet-only egress (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Guest VLAN has internet-only egress (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-ids-baseline",
@@ -77,7 +85,9 @@
   "parameters": {
    "assumed_detection_delay_hours": 12
   },
-  "description": "Passive detection at perimeter and DMZ (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Passive detection at perimeter and DMZ (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-endpoint-protection",
@@ -101,7 +111,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.4,
   "parameters": {},
-  "description": "Antivirus/EDR-lite on managed endpoints (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Antivirus/EDR-lite on managed endpoints (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 0,
+  "operational_impact": 0.0
  },
  {
   "id": "ctl-mfa-vpn",
@@ -116,7 +128,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.85,
   "parameters": {},
-  "description": "Second factor for remote access (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Second factor for remote access (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 1,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-mfa-sso",
@@ -131,7 +145,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.8,
   "parameters": {},
-  "description": "Second factor for all SSO-protected apps (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Second factor for all SSO-protected apps (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-mfa-privileged",
@@ -147,7 +163,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.85,
   "parameters": {},
-  "description": "Second factor for IT admin and directory (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Second factor for IT admin and directory (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 1,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-seg-student-labs",
@@ -163,7 +181,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.7,
   "parameters": {},
-  "description": "Restrict student/lab access to required services only (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Restrict student/lab access to required services only (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 4,
+  "operational_impact": 0.2
  },
  {
   "id": "ctl-seg-admin-finance",
@@ -178,7 +198,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.7,
   "parameters": {},
-  "description": "Isolate admin/finance hosts behind tight ACLs (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Isolate admin/finance hosts behind tight ACLs (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 3,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-seg-services-db",
@@ -193,7 +215,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.6,
   "parameters": {},
-  "description": "Only application tier may reach databases (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Only application tier may reach databases (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 4,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-acl-dmz-to-core",
@@ -209,7 +233,9 @@
   ],
   "assumed_effectiveness": 0.6,
   "parameters": {},
-  "description": "Allow DMZ apps only to required DB/identity ports (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Allow DMZ apps only to required DB/identity ports (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-least-priv-admin",
@@ -227,7 +253,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.5,
   "parameters": {},
-  "description": "Remove standing admin rights; scope patch/backup tools (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Remove standing admin rights; scope patch/backup tools (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 3,
+  "operational_impact": 0.15
  },
  {
   "id": "ctl-least-priv-db",
@@ -245,7 +273,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.4,
   "parameters": {},
-  "description": "Per-application DB accounts with minimum rights (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Per-application DB accounts with minimum rights (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 3,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-patch-critical-deps",
@@ -261,7 +291,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.9,
   "parameters": {},
-  "description": "Upgrade log4j/commons-text class libraries (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Upgrade log4j/commons-text class libraries (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-patch-all-deps",
@@ -283,7 +315,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.8,
   "parameters": {},
-  "description": "Upgrade every vulnerable package (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Upgrade every vulnerable package (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 4,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-patch-edge",
@@ -299,7 +333,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.85,
   "parameters": {},
-  "description": "Apply vendor fixes to internet-facing components (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Apply vendor fixes to internet-facing components (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 1,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-vendor-restriction",
@@ -316,7 +352,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.7,
   "parameters": {},
-  "description": "Time-boxed, monitored vendor sessions (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Time-boxed, monitored vendor sessions (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.15
  },
  {
   "id": "ctl-api-auth",
@@ -333,7 +371,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.7,
   "parameters": {},
-  "description": "mTLS/OAuth2 with rotated secrets for vendor APIs (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "mTLS/OAuth2 with rotated secrets for vendor APIs (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 3,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-detection-soc",
@@ -350,7 +390,9 @@
   "parameters": {
    "assumed_mean_detection_hours": 4
   },
-  "description": "Reduces time to detect (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Reduces time to detect (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 5,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-response-playbook",
@@ -367,7 +409,9 @@
   "parameters": {
    "assumed_mean_response_hours": 2
   },
-  "description": "Reduces time to respond after detection (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Reduces time to respond after detection (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.05
  },
  {
   "id": "ctl-endpoint-isolation",
@@ -387,7 +431,9 @@
   "parameters": {
    "assumed_isolation_delay_hours": 1
   },
-  "description": "Quarantine compromised endpoint groups without taking down the VLAN (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Quarantine compromised endpoint groups without taking down the VLAN (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 3,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-vendor-disable",
@@ -408,7 +454,9 @@
   "parameters": {
    "assumed_response_delay_hours": 2
   },
-  "description": "Disable compromised vendor accounts/VPN profiles (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Disable compromised vendor accounts/VPN profiles (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 1,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-comm-block-api",
@@ -427,7 +475,9 @@
   "targets_relationships": [],
   "assumed_effectiveness": 0.7,
   "parameters": {},
-  "description": "Egress block on affected external endpoints (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Egress block on affected external endpoints (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 1,
+  "operational_impact": 0.1
  },
  {
   "id": "ctl-emergency-containment",
@@ -447,6 +497,8 @@
    "preserves_essential_flows": true,
    "scope": "affected segment only"
   },
-  "description": "Isolate only the affected segment; MUST preserve essential college services (never campus-wide shutdown) (effectiveness is a HYPOTHETICAL assumption)"
+  "description": "Isolate only the affected segment; MUST preserve essential college services (never campus-wide shutdown) (effectiveness is a HYPOTHETICAL assumption)",
+  "implementation_cost": 2,
+  "operational_impact": 0.25
  }
 ]

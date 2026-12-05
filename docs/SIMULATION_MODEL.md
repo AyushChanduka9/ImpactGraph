@@ -1,4 +1,4 @@
-# Simulation Model (Milestone 2)
+# Simulation Model (Milestones 2-3)
 
 **Every probability, condition factor, control effectiveness and impact weight below is a HYPOTHETICAL model
 assumption on synthetic data. Outputs are simulated estimates under those assumptions, not measured likelihoods.**
@@ -91,11 +91,128 @@ with the same seed and trial count, reports deltas and paired per-trial statisti
 Reproduce: `python -m impactgraph.cli benchmark`.
 
 ## 8. Known limitations
-- Reactive controls and time (detection/response delay) not modelled; detective controls act as static interdiction.
+- Reactive containment is modelled (section 9) with a coarse discrete time model; *detective* controls (IDS, SIEM) still act only as
+  static hop interdiction, they do not drive the reactive timeline.
 - Hop probabilities, condition probabilities, entry probabilities, control effectiveness and impact weights are unvalidated assumptions;
   no calibration or sensitivity sweep yet.
 - Independent-edge assumption (no correlation between hops, e.g. one stolen credential enabling many accesses).
 - Hairpin topology (core → perimeter firewall → WAF → DMZ) is retained in the graph; it is suppressed only probabilistically by the
   ACL/WAF/IDS controls (see test `test_hairpin_path_exists_and_acl_controls_reduce_it_without_hiding_it`).
 - Results are stored in memory per API process (deterministic ids), not in a database.
-- Availability/service-degradation impact (service_dependency) is not yet part of the impact score.
+- Availability/service-degradation is reported separately (section 11) and is deliberately NOT folded into the impact score.
+
+## 9. Time-based reactive containment (Milestone 3; `simulation/reactive.py`, `engine.py`)
+**Time model (assumption).** One attack hop = one discrete step. A node discovered by a hop at BFS depth `d` is compromised at step
+`d` (entry points at step 0). The engine now runs a level-order BFS (one hop per step), which gives the same live-edge distribution as
+before: the uniform draw layout is unchanged, so every non-reactive result from Milestone 2 is bit-identical (88 old tests unchanged).
+
+Per trial, with `tau` = step at which the configured **trigger** first occurs in that trial:
+
+| step | event | formula |
+|---|---|---|
+| 0 | initial compromise | entry points |
+| 1 | propagation | hops complete one per step |
+| 2 | detection | `tau + detection_delay` (default 2) |
+| 3 | containment initiated | detection `+ response_delay` (default 1) |
+| 4 | isolation effective | response `+ isolation_delay` (default 1) |
+
+A hop completing at step `s >= effective step` uses `p_post = p * (1 - c_t)`; earlier hops and every already-compromised component
+are untouched (compromise is never reverted). `c_t = 1 - prod(1 - eff_a)` over the containment actions `a` whose scope blocks the
+transition (residual-risk combination, as for preventive controls). Triggers: `first_compromise` (tau=0), `compromise_count`,
+`critical_asset`, `watched_nodes`, `zone_reached`; a trial where the trigger never occurs is never contained. Detection is a
+**deterministic trigger event** plus an optional assumed `detection_probability` (default 1.0, drawn from a *separate* RNG stream
+`default_rng([seed, 7919])`, so attack draws stay identical with/without reactive). There is no ML and no random fabricated alert.
+
+**Five containment actions** (each compiled into a set of blocked *relationships*, per its own scope):
+`endpoint_isolation` (outgoing relationships of endpoint groups in the targeted zones), `vendor_account_disable` (outgoing
+relationships of targeted vendors), `communication_block` (api_integration/trust relationships of targeted API/cloud nodes),
+`emergency_containment` (cross-zone logical/network relationships of the targeted zones), `application_isolation` (built-in; non-essential
+outgoing relationships of application servers). `affected_nodes` / `affected_relationships` override the scope; unknown ids are rejected.
+Assumed effectiveness, cost and operational-impact values are HYPOTHETICAL (`containment_effectiveness` overrides every action).
+
+**Counterfactual.** `reactive_report` re-runs the same seed without containment and reports trials with fewer / equal / more
+compromises (always 0 more: common random numbers + monotone p), compromised-before / after-effective counts, isolated components and
+one real sample timeline. Limitation: containment does not re-evaluate network-path preconditions of logical hops; it blocks the
+selected relationships directly.
+
+## 10. SBOM / supply-chain integration (`sbom/`)
+**Parsing (`parser.py`).** CycloneDX JSON 1.4-1.6 only (`bomFormat`, `specVersion` checked; all structural errors collected and returned
+together). Components of type library/framework/application/container/platform are packages; others (e.g. `file`) are skipped with a
+warning. PURLs are canonicalised (lower-case, qualifiers/subpath dropped, PyPI `_`->`-`); a component without PURL gets a derived
+`pkg:generic/name@version` identity with a warning. Duplicate components are merged. Nested `components` are treated as bundled with their
+parent (transitive dependency of the parent). `dependencies[].dependsOn` entries pointing to unknown refs are reported as
+*unresolved* (never silently created); self-dependencies and cycles are reported as *invalid relationships* and dropped
+(packages must form a DAG). Scope: reachable from the root component = direct (distance 1) / transitive; components not reachable
+from the root stay `unattached` (no edge to an application is invented). With no dependency graph at all, every component is assumed
+direct (warning).
+
+**Vulnerabilities** are imported only if the SBOM supplies them (CycloneDX `vulnerabilities[]`); a missing score is mapped to a
+documented severity band value and flagged. Nothing is looked up online (no feed, no Dependency-Track) and nothing is invented.
+A package carrying a vulnerability is **not** compromised: it only gets the noisy-OR uplift of the per-hop probability and still needs a
+scenario entry/propagation event.
+
+**Normalization / graph integration (`importer.py`).** Packages become `software_dependency` nodes (zone `z-software`,
+`synthetic=false`, id `pkg-<eco>-<name>-<version>`), matched to existing nodes by canonical PURL or `name@version` (existing ids reused,
+vulnerabilities merged, never duplicated). Edges follow the existing convention **consumer -> package** (application -> direct package,
+package -> its dependency); an `ven-open-source-registries -> package` supply edge is added for new packages; the assumed hop
+probability is 0.30 (HYPOTHETICAL). Edges already in the dataset are skipped, new edges that would close a cycle with existing package
+edges are rejected and reported. Compromise propagates **package -> consumer** only through the scenario rule `package-to-consumer`
+(`direction=reverse` on `software_dependency` edges); an application never compromises its own dependencies. Imports are stored as
+JSON in `IMPACTGRAPH_DATA_DIR` (default `backend/data_store`), identified by the SBOM content hash (re-upload = no duplicates), and
+re-applied to the base dataset in upload order (`merged_dataset`), so deleting an SBOM removes exactly its contributions.
+
+## 11. Availability / continuity analysis (`simulation/availability.py`, `continuity/guard.py`)
+Cyber metrics (compromise probability, blast radius, impact) and service-availability metrics are reported in separate blocks
+(`summary` vs `availability`). A service (application) is *potentially affected* in a trial if it, or one of its essential dependencies
+(essential data_access / authentication / service_dependency / api_integration relationships and its hosting platform), is compromised
+- an integrity/availability risk indicator, not a measured outage. Reported: per-service probabilities, expected services and
+essential services (criticality >= 4) potentially affected, P(any essential service affected), disrupted critical dependencies.
+
+**Hard continuity rules** (`continuity_rules.json`, 10): Student -> Portal and LMS, Faculty -> Portal and LMS, Admin -> ERP,
+Finance application -> Payment gateway, Application server -> required database, Applications -> required authentication.
+`evaluate_cut` returns an explained verdict for any proposed set of cut relationships/nodes. A cut is **inadmissible** if it breaks a
+rule, removes an essential relationship, cuts more than 50% of all `network_connection` edges, or removes more than 25% of the nodes
+("never disconnect the whole network"). Reactive actions pass through `ContinuityGuard.greedy_admissible` (sorted ids, order dependent
+by design: deterministic), which keeps each candidate cut only if every rule still holds *and* the cumulative network-cut limit
+is respected; rejected candidates are returned with the reason. `SimulationConfig.blocked_relationships` is rejected with
+HTTP 422 when `enforce_continuity=true` and the cut is inadmissible (default off to keep what-if analysis possible; results then
+carry `availability.continuity.violations`).
+
+## 12. Mitigation strategy comparison (`simulation/mitigation.py`)
+Five strategies are simulated with the **same seed and trials** (common random numbers): `no_mitigation`, `baseline_controls`,
+`candidate_preventive` (baseline + candidate preventive controls relevant to the scenario), `reactive_containment` (baseline + time-based
+containment), `combined`. Reported per strategy: expected compromised components, P(critical asset), expected impact, blast radius
+(mean/p95), detection step, containment effective step, components compromised before containment, services affected, essential
+service continuity (hard rules, legitimate paths preserved), implementation cost, operational-impact index, relative risk reduction vs
+no mitigation and vs baseline, and per-trial paired counts. **Ranking is transparent, not a composite score:** inadmissible strategies
+are excluded and listed; admissible ones are sorted by residual expected impact (ties: lower cost, then name); cost and
+operational impact are shown beside each rank; Pareto-efficient strategies on (impact, cost, ops) are flagged; a second list orders by impact
+reduction per cost unit. `rank_controls` gives the one-at-a-time marginal value of each preventive control / containment action.
+Costs (relative effort units) and operational-impact indices are HYPOTHETICAL.
+
+## 13. Time-model benchmark (Milestone 3; this dev machine, best of 5, `python -m impactgraph.cli benchmark --reactive`)
+Raw output: `docs/BENCHMARK_MILESTONE3.txt`. Mode `neutral` = reactive model with effectiveness 0 (identical cascade to `static`), which
+isolates the time-model cost; `reactive` = default containment (shorter cascades). Trial-loop seconds:
+
+| scenario | trials | static | neutral | overhead |
+|---|---|---|---|---|
+| sc-student-device | 2,000 / 10,000 | 0.087 / 0.680 | 0.166 / 0.729 | +92% / +7% |
+| sc-faculty-credential | 2,000 / 10,000 | 0.052 / 0.329 | 0.082 / 0.442 | +57% / +34% |
+| sc-dependency-compromise | 2,000 / 10,000 | 0.112 / 0.620 | 0.141 / 0.775 | +26% / +25% |
+| sc-vendor-compromise | 2,000 / 10,000 | 0.092 / 0.614 | 0.094 / 0.666 | +3% / +8% |
+
+Time-model overhead in the trial loop is roughly +3% to +34% at 10,000 trials (the 2,000-trial figures are dominated by timing noise
+of a ~0.1 s run). A reactive run also pays a fixed ~0.05-0.2 s for compiling containment actions (continuity guard) and ~1x extra for the
+counterfactual re-run in `reactive_report`; total wall time stays <= 0.9 s at 10,000 trials. A five-strategy comparison costs about
+five runs plus these fixed costs. Timings are machine dependent.
+
+## 14. Additional limitations (Milestone 3)
+- 1 hop = 1 step is a coarse abstraction; real attackers do not move at a uniform speed and detection is not a function of hop count.
+- Detection is a deterministic trigger + assumed probability; it does not model alert quality, analyst workload or dwell time distributions.
+- Containment effectiveness/cost/operational impact are hypothetical and not calibrated.
+- Greedy admissible cuts depend on relationship-id order (deterministic, but not guaranteed to be the maximum admissible cut).
+- Availability is an exposure indicator (service or its essential dependency compromised), not a queueing/outage model; containment
+  side effects on availability appear only through the continuity checks and the operational-impact index.
+- Sample SBOMs are hand-authored in Syft's CycloneDX layout (Syft was unavailable); their dependency edges and package versions are
+  illustrative, vulnerability ids are `SYN-SBOM-*`. Real SBOMs must be generated with `syft dir:<app> -o cyclonedx-json`.
+- SBOM-derived hop probability (0.30) is one global assumption; VEX/reachability information is not used.

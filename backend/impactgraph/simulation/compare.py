@@ -27,7 +27,7 @@ def default_variants(g, sc: AttackScenario) -> dict[str, dict]:
 def compare(g, sc: AttackScenario, base: SimulationConfig, variants: dict[str, dict]) -> dict:
     runs = {}
     for name, over in variants.items():
-        cfg = base.model_copy(update={**over, "scenario_id": sc.id})
+        cfg = SimulationConfig.model_validate({**base.model_dump(), **over, "scenario_id": sc.id})
         runs[name] = simulate_raw(g, sc, cfg)
     results = {n: summarize(r) for n, r in runs.items()}
     names = list(runs)

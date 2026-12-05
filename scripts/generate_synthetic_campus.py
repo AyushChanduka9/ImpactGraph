@@ -396,6 +396,14 @@ RULES=[
 META=dict(dataset_id="synthetic-campus-v1",name="Synthetic Engineering College Network",version="1.0.0",synthetic=True,
  description="Hypothetical engineering-college infrastructure for ImpactGraph development.",
  disclaimer="ALL DATA IS SYNTHETIC AND HYPOTHETICAL. It is NOT RVCE infrastructure. Probabilities, effectiveness and criticality values are modelling assumptions, not measurements.")
+# HYPOTHETICAL relative cost (effort units; 0 = already deployed) and operational burden index (0-1)
+COST={"ctl-mfa-vpn":(1,0.05),"ctl-mfa-sso":(2,0.10),"ctl-mfa-privileged":(1,0.05),"ctl-seg-student-labs":(4,0.20),
+ "ctl-seg-admin-finance":(3,0.10),"ctl-seg-services-db":(4,0.10),"ctl-acl-dmz-to-core":(2,0.05),"ctl-least-priv-admin":(3,0.15),
+ "ctl-least-priv-db":(3,0.10),"ctl-patch-critical-deps":(2,0.05),"ctl-patch-all-deps":(4,0.10),"ctl-patch-edge":(1,0.05),
+ "ctl-vendor-restriction":(2,0.15),"ctl-api-auth":(3,0.05),"ctl-detection-soc":(5,0.05),"ctl-response-playbook":(2,0.05),
+ "ctl-endpoint-isolation":(3,0.10),"ctl-vendor-disable":(1,0.10),"ctl-comm-block-api":(1,0.10),"ctl-emergency-containment":(2,0.25)}
+for c in C:
+    c["implementation_cost"],c["operational_impact"]=COST.get(c["id"],(0,0.0))
 def dump(name,obj): (OUT/name).write_text(json.dumps(obj,indent=1)+"\n",encoding="utf-8")
 dump("metadata.json",META)
 dump("zones.json",[dict(id=i,name=n,trust_level=t,kind=k,description=d) for i,n,t,k,d in ZONES])

@@ -21,6 +21,10 @@ import numpy as np
 from impactgraph.models import AttackScenario
 
 from .schemas import DEFAULT_IMPACT_WEIGHTS, NodeResult, PathResult, SimulationConfig, SimulationResult
+from impactgraph.continuity import evaluate_cut
+
+from .availability import availability_analysis, reactive_report
+from .reactive import compile_actions, containment_vector, trigger_node_mask
 from .transitions import (build_transition_table, compute_probabilities, entry_probability, resolve_controls)
 
 CHUNK = 500
@@ -42,10 +46,20 @@ def get_scenario(g_or_ds, scenario_id: str) -> AttackScenario:
 
 def simulate_raw(g: nx.MultiDiGraph, sc: AttackScenario, cfg: SimulationConfig) -> RawRun:
     t0 = time.perf_counter()
+    if cfg.entry_override:
+        sc = sc.model_copy(update={"entry_points": cfg.entry_override})
+        bad = [e.node for e in sc.entry_points if e.node not in g or g.nodes[e.node]["type"] not in {str(t) for t in sc.applicable_node_types}]
+        if bad:
+            raise ValueError(f"entry_override nodes unknown or not applicable: {bad}")
     blocked = frozenset(cfg.blocked_relationships)
-    unknown = [b for b in blocked if not any(k == b for *_, k in g.edges(keys=True))]
+    all_keys = {k for *_, k in g.edges(keys=True)}
+    unknown = [b for b in blocked if b not in all_keys]
     if unknown:
         raise ValueError(f"Unknown relationship id(s) to block: {unknown}")
+    if cfg.enforce_continuity and blocked:
+        verdict = evaluate_cut(g, g.graph.get("continuity_rules", []), blocked)
+        if not verdict.admissible:
+            raise ValueError("Inadmissible mitigation (continuity): " + verdict.explanation)
     node_ids = sorted(g.nodes)
     nidx = {n: i for i, n in enumerate(node_ids)}
     N = len(node_ids)
@@ -66,9 +80,22 @@ def simulate_raw(g: nx.MultiDiGraph, sc: AttackScenario, cfg: SimulationConfig) 
     for lst in out:
         lst.sort(key=lambda x: (node_ids[x[1]], x[0]))  # deterministic traversal order
 
+    rc = cfg.reactive
+    actions, p_post, trig_mask, delays = [], None, None, None
+    if rc is not None:
+        actions = compile_actions(g, table, rc)
+        c_vec = np.array(containment_vector(E, actions))
+        p_post = p_arr * (1 - c_vec)
+        tm = trigger_node_mask(g, node_ids, rc.trigger)
+        trig_mask = tm
+        delays = rc.detection_delay + rc.response_delay + rc.isolation_delay
+        det_rng = np.random.default_rng([cfg.seed, 7919])  # separate stream: reactive runs keep the same attack draws
+
     comp = np.zeros((cfg.trials, N), dtype=bool)
     par = np.full((cfg.trials, N), -1, dtype=np.int32)
     depth = np.full((cfg.trials, N), -1, dtype=np.int16)
+    trig_step = np.full(cfg.trials, -1, dtype=np.int32)
+    detected = np.zeros(cfg.trials, dtype=bool)
     rng = np.random.default_rng(cfg.seed)
     setup = time.perf_counter() - t0
     t1 = time.perf_counter()
@@ -77,32 +104,53 @@ def simulate_raw(g: nx.MultiDiGraph, sc: AttackScenario, cfg: SimulationConfig) 
         n = min(CHUNK, cfg.trials - done)
         U = rng.random((n, K + E))
         live_all = (U[:, K:] < p_arr).tolist()
+        live_post_all = (U[:, K:] < p_post).tolist() if rc is not None else None
+        det_all = (det_rng.random(n) < rc.detection_probability).tolist() if rc is not None else None
         ent_all = (U[:, :K] < p_entry).tolist()
         for r in range(n):
             tr = done + r
-            live, ent = live_all[r], ent_all[r]
+            live_pre, ent = live_all[r], ent_all[r]
             seen = {}
-            queue = []
+            level = []
             for k, hit in enumerate(ent):
                 if hit and entries[k][0] not in seen:
                     seen[entries[k][0]] = (-1, 0)
-                    queue.append(entries[k][0])
-            qi = 0
-            while qi < len(queue):
-                node = queue[qi]; qi += 1
-                dnode = seen[node][1]
-                for tidx, dst in out[node]:
-                    if dst not in seen and live[tidx]:
-                        seen[dst] = (tidx, dnode + 1)
-                        queue.append(dst)
-            if queue:
-                comp[tr, queue] = True
-                par[tr, queue] = [seen[q][0] for q in queue]
-                depth[tr, queue] = [seen[q][1] for q in queue]
+                    level.append(entries[k][0])
+            order = []
+            d, tau, cum, te = 0, None, 0, None
+            while level:
+                order.extend(level)
+                if rc is not None and tau is None:
+                    cum += len(level)
+                    if trig_mask is not None:
+                        hit = any(trig_mask[x] for x in level)
+                    elif rc.trigger.type == "compromise_count":
+                        hit = cum >= rc.trigger.count
+                    else:
+                        hit = True
+                    if hit:
+                        tau = d
+                        te = tau + delays
+                        trig_step[tr] = tau
+                        detected[tr] = det_all[r]
+                live = live_post_all[r] if (tau is not None and detected[tr] and d + 1 >= te) else live_pre
+                nxt = []
+                for node in level:
+                    for tidx, dst in out[node]:
+                        if dst not in seen and live[tidx]:
+                            seen[dst] = (tidx, d + 1)
+                            nxt.append(dst)
+                level = nxt
+                d += 1
+            if order:
+                comp[tr, order] = True
+                par[tr, order] = [seen[q][0] for q in order]
+                depth[tr, order] = [seen[q][1] for q in order]
         done += n
     trials_s = time.perf_counter() - t1
     return RawRun(g=g, sc=sc, cfg=cfg, node_ids=node_ids, nidx=nidx, table=table, p_t=p_arr, expl=expl, active=active,
-                  ignored=ignored, entries=entries, comp=comp, par=par, depth=depth, setup_s=setup, trials_s=trials_s)
+                  ignored=ignored, entries=entries, comp=comp, par=par, depth=depth, setup_s=setup, trials_s=trials_s,
+                  actions=actions, trig_step=trig_step, detected=detected, p_post=p_post)
 
 
 def _wilson(k: np.ndarray, n: int, z: float = 1.96):
@@ -287,7 +335,7 @@ def summarize(raw: RawRun) -> SimulationResult:
     return SimulationResult(
         simulation_id=sid, scenario=scen, config=cfg, dataset=ds_info, controls=controls, summary=summary,
         blast_radius=blast, critical_assets=crit_assets, zones=zones, nodes=node_res, top_paths=top, best_path_per_target=best,
-        visualization=vis,
+        visualization=vis, availability=availability_analysis(raw), reactive=reactive_report(raw),
         timing={"setup_seconds": raw.setup_s, "trials_seconds": raw.trials_s, "total_seconds": total,
                 "ms_per_trial": raw.trials_s / T * 1000, "transitions": float(len(raw.table))})
 
