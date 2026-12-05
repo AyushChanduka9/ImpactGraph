@@ -1,4 +1,4 @@
-# Implementation Status (updated 2026-12-05, after Milestone 6)
+# Implementation Status (updated 2026-12-05, release freeze, Milestone 7)
 
 ## Completed - Milestone 1: Foundation
 - Project structure, git repo, requirements, pytest config
@@ -58,6 +58,11 @@
 - `backend/impactgraph/ml/`: synthetic telemetry generator, feature validation/preprocessing, Isolation Forest, Random Forest, persistence, alert schema + scenario mapping.
 - `/api/ml/*` endpoints; user-confirmed alert -> existing Monte Carlo trigger; **ML Detection** dashboard page.
 - Tests: 201 backend (172 existing + 29 ML); browser smoke 86 (74 existing + 12 ML). Public datasets NOT used (synthetic only, labelled).
+
+## Completed - Milestone 7: Release freeze (validation only, no new features)
+- Re-verified from a clean tree (9d1eb65): 201 backend tests, `tsc --noEmit`, production build, 86/86 browser smoke checks on a freshly started backend/frontend (new ports, empty data/model dirs).
+- `scripts/demo_walkthrough.py`: 15-step demonstration through the API; two consecutive runs produced identical results.
+- Docs reconciled (README, PROJECT_SPEC, SIMULATION_MODEL, ML_DETECTION, DEMO_SCRIPT, KNOWN_LIMITATIONS, FINAL_TEST_REPORT).
 
 ## Not started (next milestones)
 1. Sensitivity analysis over assumed probabilities; calibration notes

@@ -7,7 +7,7 @@ and compare preventive/reactive mitigations. See [CLAUDE.md](CLAUDE.md) and [doc
 > **All bundled data is SYNTHETIC and HYPOTHETICAL. It is not RVCE infrastructure.** Probabilities and control
 > effectiveness values are modelling assumptions, not measurements.
 
-**Status:** Milestones 1-6 done (M6 = ML anomaly detection + attack classification feeding alerts into the existing scenarios, see [docs/ML_DETECTION.md](docs/ML_DETECTION.md); trained on SYNTHETIC data only). Earlier: Milestones 1-5 (M5 = validation, reset, demo; see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)). Earlier: Milestones 1-3: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
+**Status:** FROZEN prototype (Milestone 7 = release freeze; 201 backend tests, 86 browser smoke checks). Milestones 1-6 done (M6 = ML anomaly detection + attack classification feeding alerts into the existing scenarios, see [docs/ML_DETECTION.md](docs/ML_DETECTION.md); trained on SYNTHETIC data only). Earlier: Milestones 1-5 (M5 = validation, reset, demo; see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)). Earlier: Milestones 1-3: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
 containment, availability/continuity analysis and five-strategy mitigation comparison (see
 [docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)), plus Milestone 4: a React + Vite + TypeScript + Cytoscape.js dashboard in
 `frontend/` (see [frontend/README.md](frontend/README.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
@@ -81,6 +81,17 @@ Browser smoke test: `cd frontend; npm run smoke -- http://localhost:5173` (needs
 
 Needs `scikit-learn` and `joblib` (in `requirements.txt`). Models train automatically on first use (~3 s) into `backend/model_store/`.
 Dashboard: **ML Detection** page (generate synthetic telemetry -> detect -> classify -> alerts -> confirm -> Monte Carlo). API: `/api/ml/*`.
+
+## Demo / verification commands
+
+```powershell
+# API-level run of the 15-step demonstration (resets state first, restores the 107-node baseline at the end)
+python scripts/demo_walkthrough.py http://127.0.0.1:8000
+# browser smoke suite (needs Edge/Chrome; backend + frontend running)
+cd frontend; npm run smoke -- http://localhost:5173
+```
+Exact presentation sequence: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Test evidence: [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md).
+Before demoing, make sure no stale server holds :8000/:5173 (`curl http://127.0.0.1:8000/api/ml/models/status` must not return 404).
 
 ## Layout
 

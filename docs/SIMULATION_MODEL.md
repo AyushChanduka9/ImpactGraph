@@ -216,3 +216,8 @@ five runs plus these fixed costs. Timings are machine dependent.
 - Sample SBOMs are hand-authored in Syft's CycloneDX layout (Syft was unavailable); their dependency edges and package versions are
   illustrative, vulnerability ids are `SYN-SBOM-*`. Real SBOMs must be generated with `syft dir:<app> -o cyclonedx-json`.
 - SBOM-derived hop probability (0.30) is one global assumption; VEX/reachability information is not used.
+
+## 15. Relation to the ML detection layer (Milestone 6)
+The simulation engine is unchanged by the ML layer. The ML layer only *proposes* a scenario and an entry component after an anomaly flag, an attack classification
+and a user confirmation; the engine then uses the scenario's own configured entry probability. ML scores/confidences are never mixed into transition or entry
+probabilities, and the reactive-containment "detection" described in section 9 remains a deterministic trigger event (no ML). See `docs/ML_DETECTION.md`.

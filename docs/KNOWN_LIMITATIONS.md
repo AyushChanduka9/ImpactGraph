@@ -23,3 +23,9 @@
 - Alerts are stored in memory (lost on backend restart); trained models persist in `backend/model_store/`.
 - Telemetry is one window per component (no time-series modelling); imported SBOM package nodes receive the "package" profile.
 - joblib model files are pickle-based: only load files this application produced.
+
+## Release-freeze notes (Milestone 7)
+- **Stale dev servers:** an old backend may still listen on :8000 (this machine had one that returned 404 for `/api/ml/*`). Before the demo run
+  `curl http://127.0.0.1:8000/api/ml/models/status`; a 404 means stale code, so stop that process (or use another port, e.g. `--port 8010` with `IMPACTGRAPH_API=http://127.0.0.1:8010`).
+- The demo walkthrough script and smoke suite were verified on a freshly started backend/frontend on ports 8010/5180 with empty data and model directories.
+- Real RVCE data would be required for: calibrated probabilities, real telemetry, unseen-node ML evaluation (see PROJECT_SPEC and ML_DETECTION).

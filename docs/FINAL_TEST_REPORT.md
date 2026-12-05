@@ -29,3 +29,17 @@ detection/containment steps) are asserted equal to the backend JSON in the smoke
 
 ## Remaining issues
 None critical known. See KNOWN_LIMITATIONS.md. Numbers are hypothetical-model outputs, not measurements.
+
+---
+# Release-freeze verification (Milestone 7, checkpoint 9d1eb65, tree clean)
+| Check | Result |
+|---|---|
+| Backend pytest | **201 passed** (172 pre-ML + 29 ML), 1 third-party deprecation warning |
+| `tsc --noEmit` | no errors |
+| `npm run build` | succeeds (641 modules; bundle ~1 MB chunk-size warning only) |
+| Browser smoke on a freshly started backend (:8010, empty data/model dirs) + Vite dev (:5180) | **86/86 passed** (all six pages load; ML models trained and persisted on first use) |
+| `scripts/demo_walkthrough.py` (15 steps), run twice | identical results (reproducible) |
+| Difference from previously reported numbers | none (201 / 86 as expected) |
+
+Stale-server finding: a leftover backend on :8000 returns 404 for `/api/ml/*` (old code). It was not touched; validation used other ports. See KNOWN_LIMITATIONS.md.
+ML metrics are held-out *synthetic* evaluation only (docs/ML_DETECTION.md); UNSW-NB15 / CICIDS2017 were not used.

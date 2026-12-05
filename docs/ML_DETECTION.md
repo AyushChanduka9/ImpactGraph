@@ -29,6 +29,13 @@ Contamination (assumed anomalous share for the Isolation Forest threshold) is co
   (with different draws), so this measures generalisation over noise, not over unseen nodes.
 - Class mix (training): normal 3,467 · student 888 · faculty 724 · dependency 544 · vendor 377 (deliberately imbalanced).
 
+## Random Forest inputs (exact feature set)
+The Random Forest receives **20 inputs per record**: the 10 telemetry features below, each as `log1p` then z-scored against the *node class's* normal-training baseline,
+plus a 10-dimensional one-hot **node class** (student_endpoint, faculty_endpoint, other_endpoint, identity_service, application, database, network_device, vendor_side,
+package, infrastructure). It does **not** receive the node id, the timestamp, or the generator's ground-truth label. The Isolation Forest receives only the 10 z-scored features
+(trained on normal samples only). Because the node class is an input and attacks are mostly placed on their natural classes, the classifier can partly learn
+"which category usually occurs on which kind of component"; 25% of attacks are placed on other classes to limit (not remove) this shortcut.
+
 ## Features (10)
 `cpu_util_pct`, `mem_util_pct`, `packets_per_sec`, `bytes_sent`, `bytes_recv`, `active_connections`, `failed_logins`,
 `unusual_outbound_mb` (MB to destinations not in the component's baseline; assumed definition), `dns_requests_per_min`, `flow_duration_sec`.
@@ -58,6 +65,15 @@ dependency   48    1    1  270    1
 vendor       30    1    3    1  133
 ```
 Most errors are weak attacks classified as normal (dependency and vendor, the rarer classes). The full report is returned by `GET /api/ml/models/status`.
+
+## Same-node-ID limitation of the evaluation
+Training (seed 1234) and test (independent seed) data are drawn for the **same 107 node ids** (per-node baseline offsets are therefore shared) and by the **same generator**.
+The test set is held out in the sense of fresh random draws, not of unseen nodes or unseen attack behaviour. The metrics therefore estimate performance on new
+samples of the same synthetic world; they do not show generalisation to other components, other networks or real attacks, and are probably optimistic for real data.
+
+## Future work requiring real RVCE data
+Replace the generator with approved, sanitized host/flow telemetry mapped to component ids; evaluate on components held out of training; recalibrate the contamination
+assumption; optionally add public flow datasets (UNSW-NB15, CICIDS2017) behind a flow-to-component mapping. None of this exists today.
 
 ## Alerts and the human-in-the-loop trigger
 Alert fields: `alert_id` (deterministic hash), `timestamp`, `component_id`, `anomaly_score`, `anomaly_flag`, `predicted_attack_category`, `confidence`,

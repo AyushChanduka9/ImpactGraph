@@ -84,7 +84,25 @@ There is no frontend upload screen yet (API/CLI only).
 `benchmark --reactive`.
 
 ## Milestone 4 additions: frontend
-`frontend/` (React + Vite + TypeScript, Cytoscape.js, Recharts). Five pages: Overview, Network Explorer, Attack Simulator, Supply Chain,
-Mitigation & Risk. All data is fetched from the API above; extra read-only/convenience endpoints added: `GET /api/simulations`
+`frontend/` (React + Vite + TypeScript, Cytoscape.js, Recharts). Six pages (five core + ML Detection from Milestone 6): Overview, Network Explorer, Attack Simulator, Supply Chain,
+Mitigation & Risk, ML Detection. All data is fetched from the API above; extra read-only/convenience endpoints added: `GET /api/simulations`
 (recent in-memory runs), `GET /api/sboms/samples`, `POST /api/sboms/import-sample`; CORS enabled for `http://localhost:5173|4173`.
 See `frontend/README.md`.
+
+## Milestones 5-7 additions
+- **M5 (validation/demo):** explicit confirm-gated reset endpoints (`DELETE /api/sboms?confirm=true`, `DELETE /api/simulations?confirm=true`, CLI `sbom-reset`),
+  CORS for any loopback port, Explorer propagation overlay from stored runs, browser smoke suite (`frontend/scripts/smoke.mjs`).
+- **M6 (ML layer, [ML_DETECTION.md](ML_DETECTION.md)):** independent module `backend/impactgraph/ml/` (Isolation Forest + Random Forest on SYNTHETIC telemetry), alert
+  schema, category -> existing-scenario mapping, `/api/ml/*` endpoints and the user-confirmed trigger into the unchanged Monte Carlo engine.
+  This revises the original Phase-1 ML framing: ML is a *detection front-end* whose alerts propose scenarios; propagation probabilities stay
+  model assumptions and are never derived from ML scores. UNSW-NB15 / CICIDS2017 were NOT used.
+- **M7 (release freeze):** validation only; `scripts/demo_walkthrough.py` reproduces the 15-step demonstration through the API.
+
+## What is real, what is assumed, what needs RVCE data
+| Category | Content |
+|---|---|
+| Actual software functionality | graph build/validation, Monte Carlo engine, SBOM parsing/import, reactive containment, continuity guard, mitigation comparison, ML training/inference, alerting, dashboard |
+| Synthetic data | the 107-node campus (and its edges, controls, scenarios), sample SBOMs, all ML telemetry |
+| Hypothetical assumptions | edge/entry probabilities, control effectiveness/cost/operational impact, delays, impact weights, telemetry baselines and attack signatures |
+| Held-out synthetic ML evaluation | all precision/recall/F1/AUC figures (same generator for train and test; not a benchmark) |
+| Future work needing approved RVCE data | an RVCE `DatasetAdapter`, real telemetry/flow ingestion, calibration/validation of probabilities, evaluation on unseen real components |
