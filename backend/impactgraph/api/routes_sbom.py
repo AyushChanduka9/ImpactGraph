@@ -1,4 +1,8 @@
+import json
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 
 from impactgraph.sbom import (SBOMImportError, SBOMValidationError, delete_record, get_record, import_sbom, list_records)
 
@@ -6,6 +10,34 @@ from .schemas import SBOMListItem, SBOMUploadRequest, SBOMUploadResponse
 from .state import _bundle, base_dataset
 
 router = APIRouter(prefix="/api/sboms", tags=["sbom"])
+SAMPLE_DIR = Path(__file__).resolve().parents[1] / "data" / "sboms"
+#: suggested college application for each bundled sample (the user may pick another)
+SAMPLE_APPS = {"sample_nodejs_student_portal.cdx.json": "app-student-portal", "sample_python_exam_management.cdx.json": "app-exam-mgmt"}
+
+
+class SampleImportRequest(BaseModel):
+    name: str
+    application_id: str | None = None
+
+
+@router.get("/samples")
+def samples():
+    """Bundled sample SBOMs (hand-authored in Syft's CycloneDX layout)."""
+    out = []
+    for f in sorted(SAMPLE_DIR.glob("*.cdx.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        out.append({"name": f.name, "suggested_application_id": SAMPLE_APPS.get(f.name), "spec_version": doc.get("specVersion"),
+                    "components": len(doc.get("components", [])), "application": (doc.get("metadata", {}).get("component") or {}).get("name")})
+    return out
+
+
+@router.post("/import-sample", response_model=SBOMUploadResponse)
+def import_sample(req: SampleImportRequest):
+    f = SAMPLE_DIR / Path(req.name).name  # no path traversal: bare file name only
+    if not f.is_file() or not f.name.endswith(".cdx.json"):
+        raise HTTPException(404, "Unknown sample SBOM")
+    return upload(SBOMUploadRequest(bom=json.loads(f.read_text(encoding="utf-8")), filename=f.name,
+                                    application_id=req.application_id or SAMPLE_APPS.get(f.name)))
 
 
 @router.post("/upload", response_model=SBOMUploadResponse)

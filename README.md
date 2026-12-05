@@ -9,8 +9,8 @@ and compare preventive/reactive mitigations. See [CLAUDE.md](CLAUDE.md) and [doc
 
 **Status:** Milestones 1-3 done: foundation, 4 attack scenarios, Monte Carlo engine, CycloneDX SBOM import, time-based reactive
 containment, availability/continuity analysis and five-strategy mitigation comparison (see
-[docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)). The frontend is NOT implemented yet
-(see [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
+[docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md)), plus Milestone 4: a React + Vite + TypeScript + Cytoscape.js dashboard in
+`frontend/` (see [frontend/README.md](frontend/README.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)).
 
 ## Setup (Windows PowerShell, Python 3.10+)
 
@@ -56,6 +56,21 @@ Endpoints: `GET /health`, `/api/dataset`, `/api/graph`, `/api/nodes/{id}`, `/api
 `POST /api/mitigations/admissibility`, `GET /api/reactive-actions`.
 Example body: `{"scenario_id": "sc-student-device", "trials": 2000, "seed": 42, "control_set": "baseline", "extra_controls": []}`.
 
+## Run the dashboard (two terminals)
+
+```powershell
+# terminal 1 - API (http://127.0.0.1:8000)
+cd backend
+python -m uvicorn impactgraph.api.main:app --port 8000
+
+# terminal 2 - frontend (http://localhost:5173, proxies /api to the backend)
+cd frontend
+npm install        # first time only
+npm run dev
+```
+
+Production-style build: `npm run build` then `npm run preview` (port 4173). Set `IMPACTGRAPH_API` to point the dev/preview proxy at another backend URL.
+
 ## Layout
 
 ```
@@ -69,6 +84,7 @@ backend/impactgraph/
   continuity/    configurable essential-service-flow checker + admissibility guard
   api/           FastAPI foundation
 backend/tests/   pytest suite
+frontend/        React + Vite + TypeScript dashboard (Cytoscape.js, Recharts)
 scripts/generate_synthetic_campus.py   authoring helper that regenerates the fixtures
 scripts/generate_sample_sboms.py       writes the 2 hand-authored sample SBOMs (Syft layout)
 ```

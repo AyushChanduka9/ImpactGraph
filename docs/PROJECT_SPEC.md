@@ -82,3 +82,9 @@ There is no frontend upload screen yet (API/CLI only).
 
 **CLI:** `sbom-import <file> [--app ID]`, `sbom-list`, `mitigate <scenario> [--rank-controls]`, `simulate ... --reactive --entry node:p`,
 `benchmark --reactive`.
+
+## Milestone 4 additions: frontend
+`frontend/` (React + Vite + TypeScript, Cytoscape.js, Recharts). Five pages: Overview, Network Explorer, Attack Simulator, Supply Chain,
+Mitigation & Risk. All data is fetched from the API above; extra read-only/convenience endpoints added: `GET /api/simulations`
+(recent in-memory runs), `GET /api/sboms/samples`, `POST /api/sboms/import-sample`; CORS enabled for `http://localhost:5173|4173`.
+See `frontend/README.md`.

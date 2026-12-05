@@ -1,4 +1,4 @@
-# Implementation Status (updated 2026-12-05, after Milestone 3)
+# Implementation Status (updated 2026-12-05, after Milestone 4)
 
 ## Completed - Milestone 1: Foundation
 - Project structure, git repo, requirements, pytest config
@@ -34,13 +34,22 @@
 - API: POST /api/sboms/upload, GET /api/sboms[/{id}], DELETE, POST /api/mitigations/compare, /api/mitigations/admissibility,
   GET /api/reactive-actions; reactive/entry_override/enforce_continuity on /api/simulations/run
 - CLI: sbom-import, sbom-list, mitigate, simulate --reactive/--entry, benchmark --reactive
-- 167 tests passing (88 pre-existing unchanged + 79 new); time-model benchmark in docs/BENCHMARK_MILESTONE3.txt
+- 167 tests passing at the end of Milestone 3 (88 pre-existing unchanged + 79 new); time-model benchmark in docs/BENCHMARK_MILESTONE3.txt
 - Found and fixed while testing: the continuity guard did not enforce the "<=50% of network connections" limit while compiling
   containment actions (only when evaluating); it now does
 
+## Completed - Milestone 4: Frontend dashboard (frontend/, see frontend/README.md)
+- React + Vite + TypeScript + Cytoscape.js + Recharts; typed API client; loading/error/empty states on every page
+- Overview, Network Explorer (zone compound nodes, 11 distinct edge styles, search/filter/inspect), Attack Simulator (all config incl. reactive + entry
+  override, risk-state/heat/trial-replay/attack-path overlays from real results), Supply Chain (sample import, upload, tree, network highlight,
+  package -> application propagation via a real simulation), Mitigation & Risk (five-strategy comparison, charts, per-control effects,
+  containment actions with continuity reasons, admissibility tester)
+- Backend additions only for the UI: CORS, GET /api/simulations, GET /api/sboms/samples, POST /api/sboms/import-sample (+2 tests; 169 backend tests pass)
+- Verified by driving the running app in a browser; no frontend unit-test suite yet
+
 ## Not started (next milestones)
 1. Sensitivity analysis over assumed probabilities; calibration notes
-2. React + Vite + Cytoscape.js frontend (including an SBOM upload screen)
+2. Frontend automated tests, code-splitting (bundle ~1 MB), Docker Compose
 3. Docker Compose, SQLite persistence (optional; SBOMs currently persist as JSON files)
 4. Optional vulnerability feed (OSV) adapter; VEX/reachability-aware dependency probabilities
 

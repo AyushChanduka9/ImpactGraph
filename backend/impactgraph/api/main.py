@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from impactgraph import __version__
@@ -15,6 +16,9 @@ from impactgraph.simulation import (MAX_TRIALS, SimulationConfig, compare, defau
                                     run_simulation)
 
 app = FastAPI(title="ImpactGraph API", version=__version__)
+# local development: the Vite dev server (and its preview) run on another origin
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"],
+                   allow_methods=["*"], allow_headers=["*"])
 app.include_router(routes_sbom.router)
 app.include_router(routes_mitigation.router)
 
@@ -96,6 +100,21 @@ def run(cfg: SimulationConfig):
     while len(_RESULTS) > _MAX_STORED:
         _RESULTS.popitem(last=False)
     return res
+
+
+@app.get("/api/simulations")
+def list_simulations():
+    """Read-only: recent runs held in memory by this server process (newest first), compact summaries."""
+    out = []
+    for sid, r in reversed(list(_RESULTS.items())):
+        c = r["config"]
+        out.append({"simulation_id": sid, "scenario_id": r["scenario"]["id"], "scenario_name": r["scenario"]["name"], "trials": c["trials"],
+                    "seed": c["seed"], "control_set": c["control_set"], "reactive": c.get("reactive") is not None,
+                    "extra_controls": len(c.get("extra_controls", [])), "entry_override": bool(c.get("entry_override")),
+                    "expected_compromised_components": r["summary"]["expected_compromised_components"],
+                    "probability_reach_critical_asset": r["summary"]["probability_reach_critical_asset"],
+                    "expected_impact_score": r["summary"]["expected_impact_score"], "total_seconds": r["timing"]["total_seconds"]})
+    return out
 
 
 @app.get("/api/simulations/{simulation_id}")

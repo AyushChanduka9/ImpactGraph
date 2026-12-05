@@ -1,0 +1,57 @@
+import type {
+  Admissibility, CompareResult, Control, DatasetInfo, GraphData, ReactiveAction, ReactiveCfg, EntryPoint, Scenario, SbomListItem,
+  SbomRecord, SbomSample, SbomUploadResponse, SimListItem, SimRequest, SimResult,
+} from "./types";
+
+/** Error carrying the backend's HTTP status and a human-readable detail (FastAPI `detail`, string or structured). */
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public detail?: unknown) { super(message); }
+}
+
+function describe(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map((d) => (d && typeof d === "object" && "msg" in d ? `${(d as any).loc?.slice(1).join(".")}: ${(d as any).msg}` : JSON.stringify(d))).join("; ");
+  if (detail && typeof detail === "object") {
+    const d = detail as any;
+    if (d.message) return `${d.message}${Array.isArray(d.errors) ? ": " + d.errors.join("; ") : ""}`;
+    return JSON.stringify(detail);
+  }
+  return "Request failed";
+}
+
+async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers: body !== undefined ? { "Content-Type": "application/json" } : undefined, body: body !== undefined ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new ApiError(0, "Cannot reach the ImpactGraph backend. Is it running on http://127.0.0.1:8000 ?");
+  }
+  if (!res.ok) {
+    let detail: unknown = res.statusText;
+    try { detail = (await res.json()).detail ?? detail; } catch { /* non-JSON error body */ }
+    throw new ApiError(res.status, describe(detail), detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => req<{ status: string; version: string }>("GET", "/health"),
+  dataset: () => req<DatasetInfo>("GET", "/api/dataset"),
+  graph: () => req<GraphData>("GET", "/api/graph"),
+  scenarios: () => req<Scenario[]>("GET", "/api/scenarios"),
+  controls: () => req<Control[]>("GET", "/api/controls"),
+  reactiveActions: () => req<ReactiveAction[]>("GET", "/api/reactive-actions"),
+  runSimulation: (r: SimRequest) => req<SimResult>("POST", "/api/simulations/run", r),
+  getSimulation: (id: string) => req<SimResult>("GET", `/api/simulations/${id}`),
+  listSimulations: () => req<SimListItem[]>("GET", "/api/simulations"),
+  sboms: () => req<SbomListItem[]>("GET", "/api/sboms"),
+  sbom: (id: string) => req<SbomRecord>("GET", `/api/sboms/${id}`),
+  sbomSamples: () => req<SbomSample[]>("GET", "/api/sboms/samples"),
+  uploadSbom: (bom: unknown, application_id: string | null, filename: string) =>
+    req<SbomUploadResponse>("POST", "/api/sboms/upload", { bom, application_id, filename }),
+  importSample: (name: string, application_id: string | null) => req<SbomUploadResponse>("POST", "/api/sboms/import-sample", { name, application_id }),
+  deleteSbom: (id: string) => req<{ deleted: string }>("DELETE", `/api/sboms/${id}`),
+  compareMitigations: (r: { scenario_id: string; trials: number; seed: number; reactive?: ReactiveCfg | null; preventive_controls?: string[] | null; entry_override?: EntryPoint[] | null; rank_controls?: boolean }) =>
+    req<CompareResult>("POST", "/api/mitigations/compare", r),
+  admissibility: (relationships: string[], nodes: string[] = []) => req<Admissibility>("POST", "/api/mitigations/admissibility", { relationships, nodes }),
+};

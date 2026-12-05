@@ -217,3 +217,21 @@ def test_admissibility_endpoint_explains_rejections(bundle):
     ess = next(k for _, _, k, d in g.edges(keys=True, data=True) if d["essential"] and d["type"] == "data_access")
     assert not c.post("/api/mitigations/admissibility", json={"relationships": [ess]}).json()["admissible"]
     assert c.post("/api/mitigations/admissibility", json={"relationships": ["ghost"]}).status_code == 422
+
+
+# ---------------------------------------------------------------- read-only endpoints added for the frontend
+def test_sample_listing_and_import():
+    ls = c.get("/api/sboms/samples").json()
+    assert {x["name"] for x in ls} == {"sample_nodejs_student_portal.cdx.json", "sample_python_exam_management.cdx.json"}
+    r = c.post("/api/sboms/import-sample", json={"name": ls[0]["name"]})
+    assert r.status_code == 200 and r.json()["summary"]["total_components"] in (15, 52)
+    assert c.post("/api/sboms/import-sample", json={"name": "../../../etc/passwd"}).status_code == 404
+    assert c.post("/api/sboms/import-sample", json={"name": "nope.cdx.json"}).status_code == 404
+
+
+def test_simulation_listing_and_cors():
+    c.post("/api/simulations/run", json={"scenario_id": "sc-faculty-credential", "trials": 100, "seed": 77})
+    lst = c.get("/api/simulations").json()
+    assert lst and lst[0]["scenario_id"] == "sc-faculty-credential" and lst[0]["trials"] == 100 and lst[0]["seed"] == 77
+    h = c.options("/api/scenarios", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"})
+    assert h.headers.get("access-control-allow-origin") == "http://localhost:5173"
