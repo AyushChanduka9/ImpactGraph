@@ -1,0 +1,452 @@
+[
+ {
+  "id": "ctl-perimeter-acl",
+  "name": "Perimeter firewall ACLs",
+  "type": "firewall_acl",
+  "category": "preventive",
+  "deployed": true,
+  "targets_nodes": [
+   "per-perimeter-firewall"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.6,
+  "parameters": {},
+  "description": "Default-deny inbound policy at the perimeter (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-internal-acl",
+  "name": "Inter-zone firewall ACLs (baseline)",
+  "type": "firewall_acl",
+  "category": "preventive",
+  "deployed": true,
+  "targets_nodes": [
+   "core-internal-firewall"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.45,
+  "parameters": {},
+  "description": "Coarse zone-to-zone policy (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-waf",
+  "name": "Web application firewall",
+  "type": "firewall_acl",
+  "category": "preventive",
+  "deployed": true,
+  "targets_nodes": [
+   "per-waf"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.35,
+  "parameters": {},
+  "description": "Filters common web attacks to public apps (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-guest-isolation",
+  "name": "Guest network isolation",
+  "type": "network_segmentation",
+  "category": "preventive",
+  "deployed": true,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-guest"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.9,
+  "parameters": {},
+  "description": "Guest VLAN has internet-only egress (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-ids-baseline",
+  "name": "Perimeter IDS monitoring",
+  "type": "ids_monitoring",
+  "category": "detective",
+  "deployed": true,
+  "targets_nodes": [
+   "per-ids-ips"
+  ],
+  "targets_zones": [
+   "z-perimeter",
+   "z-dmz"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.3,
+  "parameters": {
+   "assumed_detection_delay_hours": 12
+  },
+  "description": "Passive detection at perimeter and DMZ (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-endpoint-protection",
+  "name": "Endpoint protection on managed devices",
+  "type": "endpoint_protection",
+  "category": "detective",
+  "deployed": true,
+  "targets_nodes": [
+   "fac-ep-laptops",
+   "fac-ep-desktops",
+   "fac-ep-hod",
+   "adm-ep-office",
+   "adm-ep-finance",
+   "adm-ep-exam-cell",
+   "adm-ep-registrar",
+   "adm-ep-hr",
+   "adm-ep-principal",
+   "adm-ep-it-admin"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.4,
+  "parameters": {},
+  "description": "Antivirus/EDR-lite on managed endpoints (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-mfa-vpn",
+  "name": "MFA on VPN gateway",
+  "type": "mfa",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "per-vpn-gateway"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.85,
+  "parameters": {},
+  "description": "Second factor for remote access (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-mfa-sso",
+  "name": "MFA on SSO identity provider",
+  "type": "mfa",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "svc-sso-idp"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.8,
+  "parameters": {},
+  "description": "Second factor for all SSO-protected apps (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-mfa-privileged",
+  "name": "MFA for privileged administration",
+  "type": "mfa",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "adm-ep-it-admin",
+   "svc-ad"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.85,
+  "parameters": {},
+  "description": "Second factor for IT admin and directory (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-seg-student-labs",
+  "name": "Segment student and lab networks",
+  "type": "network_segmentation",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-student",
+   "z-labs"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.7,
+  "parameters": {},
+  "description": "Restrict student/lab access to required services only (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-seg-admin-finance",
+  "name": "Segment admin and finance network",
+  "type": "network_segmentation",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-admin"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.7,
+  "parameters": {},
+  "description": "Isolate admin/finance hosts behind tight ACLs (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-seg-services-db",
+  "name": "Segment core services and databases",
+  "type": "network_segmentation",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-services"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.6,
+  "parameters": {},
+  "description": "Only application tier may reach databases (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-acl-dmz-to-core",
+  "name": "Tighten DMZ-to-core firewall rules",
+  "type": "firewall_acl",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [],
+  "targets_relationships": [
+   "netw__dmz-switch__core-internal-firewall",
+   "netw__core-internal-firewall__core-sw-b"
+  ],
+  "assumed_effectiveness": 0.6,
+  "parameters": {},
+  "description": "Allow DMZ apps only to required DB/identity ports (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-least-priv-admin",
+  "name": "Least privilege for admin tooling",
+  "type": "least_privilege",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "adm-ep-it-admin",
+   "svc-ad",
+   "svc-patch-mgmt",
+   "svc-backup"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.5,
+  "parameters": {},
+  "description": "Remove standing admin rights; scope patch/backup tools (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-least-priv-db",
+  "name": "Least privilege for application DB accounts",
+  "type": "least_privilege",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "db-student-records",
+   "db-erp",
+   "db-finance",
+   "db-exam"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.4,
+  "parameters": {},
+  "description": "Per-application DB accounts with minimum rights (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-patch-critical-deps",
+  "name": "Patch critical vulnerable libraries",
+  "type": "dependency_patching",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "pkg-log4j-core",
+   "pkg-commons-text"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.9,
+  "parameters": {},
+  "description": "Upgrade log4j/commons-text class libraries (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-patch-all-deps",
+  "name": "Patch all packages with known vulnerabilities",
+  "type": "dependency_patching",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "pkg-log4j-core",
+   "pkg-jackson-databind",
+   "pkg-openssl",
+   "pkg-urllib3",
+   "pkg-lodash",
+   "pkg-moodle-plugin-quiz",
+   "pkg-pillow",
+   "pkg-commons-text"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.8,
+  "parameters": {},
+  "description": "Upgrade every vulnerable package (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-patch-edge",
+  "name": "Patch VPN appliance and public CMS",
+  "type": "dependency_patching",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "per-vpn-gateway",
+   "app-website"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.85,
+  "parameters": {},
+  "description": "Apply vendor fixes to internet-facing components (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-vendor-restriction",
+  "name": "Restrict vendor remote access (JIT, jump host)",
+  "type": "vendor_restriction",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "ven-managed-it",
+   "ven-erp",
+   "ven-library-saas"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.7,
+  "parameters": {},
+  "description": "Time-boxed, monitored vendor sessions (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-api-auth",
+  "name": "Strong API authentication",
+  "type": "api_authentication",
+  "category": "preventive",
+  "deployed": false,
+  "targets_nodes": [
+   "api-payment-gateway",
+   "api-erp-vendor-sync",
+   "api-sms-gateway"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.7,
+  "parameters": {},
+  "description": "mTLS/OAuth2 with rotated secrets for vendor APIs (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-detection-soc",
+  "name": "Monitored detection (SIEM + alerting)",
+  "type": "detection_delay",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [
+   "svc-siem"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.5,
+  "parameters": {
+   "assumed_mean_detection_hours": 4
+  },
+  "description": "Reduces time to detect (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-response-playbook",
+  "name": "Incident response playbook",
+  "type": "response_delay",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [
+   "svc-siem"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.5,
+  "parameters": {
+   "assumed_mean_response_hours": 2
+  },
+  "description": "Reduces time to respond after detection (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-endpoint-isolation",
+  "name": "Automated endpoint isolation",
+  "type": "endpoint_isolation",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-student",
+   "z-labs",
+   "z-faculty",
+   "z-admin"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.6,
+  "parameters": {
+   "assumed_isolation_delay_hours": 1
+  },
+  "description": "Quarantine compromised endpoint groups without taking down the VLAN (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-vendor-disable",
+  "name": "Vendor account disabling",
+  "type": "vendor_account_disable",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [
+   "ven-erp",
+   "ven-managed-it",
+   "ven-library-saas",
+   "ven-payment-gateway",
+   "ven-sms-provider"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.8,
+  "parameters": {
+   "assumed_response_delay_hours": 2
+  },
+  "description": "Disable compromised vendor accounts/VPN profiles (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-comm-block-api",
+  "name": "Block communication to compromised API/vendor",
+  "type": "communication_block",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [
+   "api-payment-gateway",
+   "api-sms-gateway",
+   "api-erp-vendor-sync",
+   "api-scholarship-portal",
+   "api-cloud-email"
+  ],
+  "targets_zones": [],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.7,
+  "parameters": {},
+  "description": "Egress block on affected external endpoints (effectiveness is a HYPOTHETICAL assumption)"
+ },
+ {
+  "id": "ctl-emergency-containment",
+  "name": "Targeted emergency containment",
+  "type": "emergency_containment",
+  "category": "reactive",
+  "deployed": false,
+  "targets_nodes": [],
+  "targets_zones": [
+   "z-admin",
+   "z-services",
+   "z-apps"
+  ],
+  "targets_relationships": [],
+  "assumed_effectiveness": 0.9,
+  "parameters": {
+   "preserves_essential_flows": true,
+   "scope": "affected segment only"
+  },
+  "description": "Isolate only the affected segment; MUST preserve essential college services (never campus-wide shutdown) (effectiveness is a HYPOTHETICAL assumption)"
+ }
+]

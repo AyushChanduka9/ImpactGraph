@@ -1,0 +1,53 @@
+# ImpactGraph Project Specification (Foundation Milestone)
+
+Source of truth for priorities: [CLAUDE.md](../CLAUDE.md). The `references/` documents (Handbook v2, Phase-1/2 decks)
+describe an earlier pipeline/Colonial-style, ML-anomaly-detection framing; the revised college-cybersecurity requirements
+supersede it. Reused ideas: directed dependency graph, zones, per-link probability assumptions, attack paths,
+blast radius, "cut targeted links instead of full shutdown", and the honest-use rule (synthetic data, assumed probabilities).
+
+## Architecture
+```
+Dataset source -> DatasetAdapter -> NormalizedDataset (Pydantic) -> validate_dataset -> build_graph (NetworkX MultiDiGraph)
+                                                                   -> continuity checker (rules from data)
+                                                                   -> [next] scenarios / Monte Carlo / mitigation / API / UI
+```
+Only the adapter layer knows about the source format.
+
+## Normalized schema (`impactgraph/models/schema.py`)
+- **Node**: `id` (stable kebab-case), `name`, `type`, `subtype`, `zone`, `criticality` 1-5, `attributes`, `vulnerabilities`,
+  package fields (`purl`, `version`, `ecosystem`) for software dependencies, `synthetic`.
+  Types: `infrastructure_asset, application, database, network_device, endpoint_group, vendor, api, cloud_service,
+  software_dependency, external_network`.
+- **Relationship** (directed, keyed by unique id): types `network_connection, access, authentication, data_access, hosted_on,
+  service_dependency, trust, software_dependency, vendor_supplies, api_integration, management`; plus `permission`, `trust_level`,
+  `requires` (conditions), `essential`, `dependency_scope` (direct/transitive), `assumed_propagation_probability`.
+- **Zone** (`trust_level` 0-5), **SecurityControl** (type, preventive/detective/reactive, `deployed` baseline vs candidate,
+  targets by node/zone/relationship, `assumed_effectiveness`), **ContinuityRule**, **Vulnerability** (synthetic `SYN-` ids),
+  **DatasetMetadata**. `NormalizedDataset.fingerprint()` is a SHA-256 snapshot identifier.
+
+### Edge direction semantics
+- `network_connection`: permitted flow source -> target. Infrastructure links are modelled as two explicit directed edges;
+  policy flows (e.g. firewall -> WAF, core -> perimeter egress) are one-way.
+- `access/authentication/data_access/management/trust/api_integration`: source acts on / relies on target (trust: source vouches for target).
+- `software_dependency`: **consumer -> package** (and package -> package for transitive). Supply-chain compromise propagates
+  *against* this direction (package to consumers). A vulnerable or even compromised package only *exposes* its consumers.
+- `vendor_supplies`: vendor -> product/service/package it provides.
+
+## Graph validation
+Duplicate node/relationship/zone/control ids, missing node references, invalid node/relationship types, endpoint-type
+compatibility matrix per relationship type, self-loops, unknown zones/control targets/rule selectors, package fields,
+dependency scope rules and dependency cycles (errors); parallel duplicates, isolated nodes, unused packages (warnings).
+
+## Continuity constraints
+Defined in `continuity_rules.json` (data, not code). Kinds: `reachability` (sources must reach targets over allowed edge types)
+and `required_dependencies` (essential edges of given types from selected nodes must survive). `check_continuity(graph, rules,
+removed_edges, removed_nodes)` lets the future mitigation engine test hypothetical cuts.
+
+## Synthetic dataset (`data/synthetic_campus`)
+Hypothetical 107-node engineering college. All probabilities/effectiveness values are assumptions; vulnerability ids are `SYN-*`.
+Hypothetical per-edge probabilities are placeholders to be documented/calibrated in the Monte Carlo milestone.
+
+## Known modelling limitations
+- Topology is directed but does not encode firewall rule detail; e.g. a graph path core -> perimeter -> WAF -> DMZ exists
+  topologically and is expected to be suppressed by firewall-ACL controls in the simulation milestone.
+- Edge probabilities are heuristic defaults (type x permission), not calibrated.

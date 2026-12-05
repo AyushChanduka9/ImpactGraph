@@ -1,0 +1,192 @@
+[
+ {
+  "id": "cr-student-portal-lms",
+  "name": "Student devices -> Student portal and LMS",
+  "description": "Students must reach the portal and LMS",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "stu-ep-laptops",
+    "stu-ep-mobiles",
+    "stu-ep-byod"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "app-student-portal",
+    "app-lms"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-faculty-portal-lms",
+  "name": "Faculty -> Faculty portal and LMS",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "fac-ep-laptops",
+    "fac-ep-desktops",
+    "fac-ep-hod"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "app-faculty-portal",
+    "app-lms"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-admin-erp",
+  "name": "Admin -> ERP",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "adm-ep-office",
+    "adm-ep-registrar",
+    "adm-ep-hr"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "app-erp"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-finance-app",
+  "name": "Finance office -> Finance application",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "adm-ep-finance"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "app-finance"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-finance-payment",
+  "name": "Authorized finance applications -> Payment gateway",
+  "description": "Finance and admission applications keep their API route to the payment gateway",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "app-finance",
+    "app-admission-portal"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "api-payment-gateway"
+   ]
+  },
+  "allowed_edge_types": [
+   "api_integration"
+  ]
+ },
+ {
+  "id": "cr-exam-cell",
+  "name": "Exam cell -> Examination system",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "adm-ep-exam-cell"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "app-exam-mgmt"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-app-databases",
+  "name": "Application servers -> Required databases",
+  "kind": "required_dependencies",
+  "sources": {
+   "types": [
+    "application"
+   ]
+  },
+  "relationship_types": [
+   "data_access"
+  ]
+ },
+ {
+  "id": "cr-app-identity",
+  "name": "Applications -> Required identity services",
+  "kind": "required_dependencies",
+  "sources": {
+   "types": [
+    "application"
+   ]
+  },
+  "relationship_types": [
+   "authentication"
+  ]
+ },
+ {
+  "id": "cr-endpoint-dns",
+  "name": "Managed campus endpoints -> DNS/DHCP",
+  "kind": "reachability",
+  "sources": {
+   "zones": [
+    "z-student",
+    "z-labs",
+    "z-faculty",
+    "z-admin"
+   ],
+   "types": [
+    "endpoint_group"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "svc-dns-dhcp"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ },
+ {
+  "id": "cr-lab-license",
+  "name": "Lab workstations -> License server",
+  "kind": "reachability",
+  "sources": {
+   "ids": [
+    "lab-ep-cse",
+    "lab-ep-ece",
+    "lab-ep-mech",
+    "lab-ep-civil"
+   ]
+  },
+  "targets": {
+   "ids": [
+    "lab-license-server"
+   ]
+  },
+  "allowed_edge_types": [
+   "network_connection"
+  ]
+ }
+]

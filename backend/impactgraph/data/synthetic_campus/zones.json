@@ -1,0 +1,100 @@
+[
+ {
+  "id": "z-external",
+  "name": "External Internet",
+  "trust_level": 0,
+  "kind": "external",
+  "description": "Untrusted public internet and ISPs"
+ },
+ {
+  "id": "z-perimeter",
+  "name": "Perimeter",
+  "trust_level": 1,
+  "kind": "perimeter",
+  "description": "Edge router, perimeter firewall, WAF, VPN gateway, IDS/IPS"
+ },
+ {
+  "id": "z-core",
+  "name": "Core Network",
+  "trust_level": 4,
+  "kind": "internal",
+  "description": "Core switching and inter-zone firewall"
+ },
+ {
+  "id": "z-student",
+  "name": "Student Network",
+  "trust_level": 1,
+  "kind": "internal",
+  "description": "Student Wi-Fi and hostel/academic access; semi-trusted user devices"
+ },
+ {
+  "id": "z-guest",
+  "name": "Guest Network",
+  "trust_level": 0,
+  "kind": "internal",
+  "description": "Visitor Wi-Fi, internet-only by design"
+ },
+ {
+  "id": "z-labs",
+  "name": "Computer Labs",
+  "trust_level": 2,
+  "kind": "internal",
+  "description": "Departmental computer laboratories"
+ },
+ {
+  "id": "z-faculty",
+  "name": "Faculty Network",
+  "trust_level": 3,
+  "kind": "internal",
+  "description": "Faculty and research devices"
+ },
+ {
+  "id": "z-admin",
+  "name": "Administration & Finance",
+  "trust_level": 4,
+  "kind": "internal",
+  "description": "Administrative offices, finance, exam cell, IT admin"
+ },
+ {
+  "id": "z-dmz",
+  "name": "DMZ / Public Application Layer",
+  "trust_level": 2,
+  "kind": "dmz",
+  "description": "Internet- and campus-facing web applications"
+ },
+ {
+  "id": "z-apps",
+  "name": "Internal Application Tier",
+  "trust_level": 4,
+  "kind": "internal",
+  "description": "Internal business applications (ERP, finance, exam)"
+ },
+ {
+  "id": "z-services",
+  "name": "Core Services & Databases",
+  "trust_level": 5,
+  "kind": "internal",
+  "description": "Identity, DNS/DHCP, backup, SIEM, virtualization, databases"
+ },
+ {
+  "id": "z-vendor",
+  "name": "Third-Party Vendors & APIs",
+  "trust_level": 1,
+  "kind": "third_party",
+  "description": "External vendors and externally hosted APIs"
+ },
+ {
+  "id": "z-cloud",
+  "name": "Cloud Services",
+  "trust_level": 2,
+  "kind": "third_party",
+  "description": "Externally hosted SaaS / cloud platforms"
+ },
+ {
+  "id": "z-software",
+  "name": "Software Supply Chain",
+  "trust_level": 2,
+  "kind": "software",
+  "description": "Third-party software packages (SBOM components)"
+ }
+]
