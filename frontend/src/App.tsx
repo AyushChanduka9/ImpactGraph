@@ -7,11 +7,22 @@ import Simulator from "./pages/Simulator";
 import SupplyChain from "./pages/SupplyChain";
 import Mitigation from "./pages/Mitigation";
 import MlDetection from "./pages/MlDetection";
+import { Landing, NotFound } from "./pages/Landing";
 
 const PAGES = [
   ["overview", "Overview"], ["explorer", "Network Explorer"], ["simulator", "Attack Simulator"], ["supply", "Supply Chain"], ["mitigation", "Mitigation & Risk"], ["ml", "ML Detection"],
 ] as const;
 type PageId = (typeof PAGES)[number][0];
+
+/** Small stroke icons (inline SVG, no icon dependency). */
+const ICONS: Record<PageId, JSX.Element> = {
+  overview: <><rect x="3" y="3" width="7" height="8" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="15" width="7" height="6" rx="1.5" /></>,
+  explorer: <><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="9" cy="18" r="2.5" /><path d="M8.3 7l7.4 .8M7 8.3l1.3 7.2M16.6 10l-5.8 6.3" /></>,
+  simulator: <><circle cx="12" cy="12" r="2" /><circle cx="12" cy="12" r="6" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></>,
+  supply: <><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></>,
+  mitigation: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></>,
+  ml: <><path d="M4 18V9M10 18V5M16 18v-7M22 18H2" /><circle cx="19" cy="6" r="2" /></>,
+};
 
 function Shell() {
   const { dataset, graph, reload } = useCore();
@@ -38,9 +49,9 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
   const go = (p: PageId, h?: { scenario_id?: string; entry?: string }) => { setHandoff(h ?? null); setPage(p); };
   return (
     <div className="app">
-      <aside className="side">
-        <div className="brand"><b>Impact<span>Graph</span></b><small>cyber-risk simulation</small></div>
-        {PAGES.map(([id, label]) => <button key={id} className={`nav ${page === id ? "on" : ""}`} onClick={() => go(id)}>{label}</button>)}
+      <div className="siderail"><aside className="side">
+        <a className="brand" href="#home" title="Back to the landing page"><b>Impact<span>Graph</span></b><small>cyber-risk simulation</small></a>
+        {PAGES.map(([id, label]) => <button key={id} className={`nav ${page === id ? "on" : ""}`} title={label} onClick={() => go(id)}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{label}</button>)}
         <div className="sidefoot">
           <div><span className={`dot ${health.startsWith("API v") ? "ok" : "bad"}`} />{health}</div>
           <div>dataset {dataset.summary.dataset_id} {dataset.summary.dataset_version}</div>
@@ -49,7 +60,7 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
           <button className="btn small" style={{ marginTop: 6 }} onClick={resetDemo}>Reset demo state…</button>
           <div className="mono" title={dataset.summary.fingerprint}>fp {dataset.summary.fingerprint.slice(0, 10)}</div>
         </div>
-      </aside>
+      </aside></div>
       <main className="main" key={epoch}>
         <div className="banner">Synthetic dataset — not RVCE infrastructure. All probabilities are hypothetical model assumptions, not measured likelihoods.</div>
         {resetMsg && <div className="banner ok">{resetMsg} <a href="#" onClick={(e) => { e.preventDefault(); setResetMsg(undefined); }}>dismiss</a></div>}
@@ -64,4 +75,18 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
   );
 }
 export type Go = (p: PageId, h?: { scenario_id?: string; entry?: string }) => void;
-export default function App() { return <CoreProvider><Shell /></CoreProvider>; }
+type Route = "landing" | "app" | "notfound";
+const routeOf = (h: string): Route => (h === "" || h === "home" ? "landing" : PAGES.some(([id]) => id === h) ? "app" : "notfound");
+
+/** Hash routing: "" / #home = landing, #<page> = dashboard, anything else = 404. The dashboard loads data only once entered. */
+export default function App() {
+  const [route, setRoute] = useState<Route>(routeOf(location.hash.slice(1)));
+  useEffect(() => {
+    const on = () => setRoute(routeOf(location.hash.slice(1)));
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  if (route === "landing") return <Landing />;
+  if (route === "notfound") return <NotFound />;
+  return <CoreProvider><Shell /></CoreProvider>;
+}

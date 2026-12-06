@@ -60,7 +60,14 @@ try {
 
   // ---------- pages load
   await newPage();
-  await page.goto(BASE, { waitUntil: "networkidle0" });
+  // landing + 404 (video is decorative and streams, so wait for the DOM only)
+  await page.goto(BASE + "/", { waitUntil: "domcontentloaded" }); await sleep(800);
+  check("landing renders with an entry link and synthetic-data note", await page.evaluate(() => !!document.querySelector(".lp a.lp-enter[href='#overview']") && document.querySelector(".lp-note")?.textContent.includes("synthetic") && !document.querySelector(".side")));
+  await page.click(".lp-enter"); await page.waitForSelector(".side", { timeout: 15000 }).catch(() => {});
+  check("landing entry opens the dashboard", await page.evaluate(() => !!document.querySelector(".side") && location.hash === "#overview"));
+  await page.goto(BASE + "/#no-such-page", { waitUntil: "domcontentloaded" }); await sleep(800);
+  check("unknown route shows the 404 screen with a way back", await page.evaluate(() => document.querySelector(".lp h1")?.textContent === "404" && !!document.querySelector(".lp a[href='#overview']")));
+  await page.goto(BASE + "/#overview", { waitUntil: "networkidle0" }); await page.waitForSelector(".side .nav", { timeout: 15000 }).catch(() => {});
   check("app shell renders (no blank screen)", (await text("body")).length > 200 && (await text(".side")).includes("Overview"));
   for (const [label, h1] of [["Overview", "Overview"], ["Network Explorer", "Network Explorer"], ["Attack Simulator", "Attack Simulator"], ["Supply Chain", "Supply Chain"], ["Mitigation & Risk", "Mitigation & Risk Analysis"], ["ML Detection", "ML Detection"]]) {
     await nav(label); await sleep(700);
@@ -308,14 +315,15 @@ try {
   await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Reset demo state")).click()); await sleep(2000);
   const dsr = (await api("GET", "/api/dataset")).json.summary;
   check("Reset: dialog-confirmed reset restores the 107-node baseline", before === 1 && dsr.node_count === 107 && dsr.edge_count === 492 && (await api("GET", "/api/sboms")).json.length === 0 && (await api("GET", "/api/simulations")).json.length === 0);
-  check("Reset: UI announces clean baseline", (await text(".sidefoot")).includes("clean baseline"));
+  // the sidebar footer is only visible while the collapsed rail is hovered, so read its DOM text
+  check("Reset: UI announces clean baseline", await page.evaluate(() => document.querySelector(".sidefoot")?.textContent.includes("clean baseline")));
   await page.close();
 
   // ---------- backend unavailable
   await newPage();
   await page.setRequestInterception(true);
   page.on("request", (r) => (/^\/(api\/|health)/.test(new URL(r.url()).pathname) ? r.abort() : r.continue()));
-  await page.goto(BASE, { waitUntil: "networkidle0" });
+  await page.goto(BASE + "/#overview", { waitUntil: "networkidle0" });
   const down = await text("body");
   check("Backend unavailable: clear error state with start command (not blank)", down.includes("backend could not be reached") && down.includes("uvicorn") && down.includes("Cannot reach"), "");
   await page.close();
