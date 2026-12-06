@@ -24,9 +24,11 @@ src/
 ## Design system (visual layer only; no behaviour change)
 - **Backdrop:** `src/components/NetworkBackdrop.tsx` draws a seeded, procedurally generated network on a canvas (decorative: not the
   campus dataset and not simulation output). On the landing page it is live: a compromise spreads hop by hop, defended nodes stop it, then
-  it resets (~30 fps, paused when the tab is hidden, a still frame under `prefers-reduced-motion`). Behind the dashboard it is one quiet still frame.
+  it resets (~30 fps, paused when the tab is hidden, a still frame under `prefers-reduced-motion`). With `interactive` (landing only) the
+  pointer probes it: nearby nodes lean in and brighten, the hovered node shows its links, neighbours and state, and a click starts a new
+  spread from that node (defended nodes can't be an entry). Behind the dashboard it is one quiet still frame.
 - **Landing + 404:** `src/pages/Landing.tsx`, `src/landing.css`: top nav, left-aligned hero, two actions, live figures from `/api/dataset`
-  and `/api/scenarios` (hidden if the backend is down), and the synthetic-data note in the footer. The pixel mark (`Mark`) is shared with the sidebar.
+  and `/api/scenarios` (hidden if the backend is down), and a synthetic-data note under the figures. The pixel mark (`Mark`) is shared with the sidebar.
 - **Dashboard look:** navy canvas; text directly on it (titles, intros, tabs, sidebar) is white; content sits on solid white cards with navy
   text and the network graph has a solid light canvas. Tokens in `src/styles.css`: a light CARD set (`:root, .card, .legend`) and a CANVAS set
   (`.main, .side`) that swaps only the neutrals. `src/theme.ts` holds the light-surface hex values for Cytoscape and Recharts. Change a colour in both places.

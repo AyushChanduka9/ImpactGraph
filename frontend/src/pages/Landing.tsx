@@ -46,7 +46,7 @@ export function Landing() {
   }, []);
   return (
     <main className="lp">
-      <NetworkBackdrop className="lp-canvas" />
+      <NetworkBackdrop className="lp-canvas" interactive />
       <div className="lp-shade" aria-hidden="true" />
       <Header />
       <section className="lp-hero">
@@ -68,11 +68,9 @@ export function Landing() {
             <div><dt>Trials per run</dt><dd>2,000</dd></div>
           </dl>
         )}
+        <p className="lp-note">Synthetic campus network · hypothetical probabilities</p>
       </section>
-      <footer className="lp-foot">
-        <p className="lp-note">Research prototype. The college network is synthetic and all probabilities are hypothetical model assumptions.</p>
-        <p className="lp-legend" aria-hidden="true"><i className="dot hit" />compromised <i className="dot exp" />exposed <i className="dot def" />defended</p>
-      </footer>
+      <p className="lp-hint" aria-hidden="true">Hover the network to probe a node · click to start a compromise from it</p>
     </main>
   );
 }

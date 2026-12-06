@@ -62,7 +62,7 @@ try {
   await newPage();
   // landing + 404 (video is decorative and streams, so wait for the DOM only)
   await page.goto(BASE + "/", { waitUntil: "domcontentloaded" }); await sleep(800);
-  check("landing renders with an entry link and synthetic-data note", await page.evaluate(() => !!document.querySelector(".lp a.lp-enter[href='#overview']") && document.querySelector(".lp-note")?.textContent.includes("synthetic") && !document.querySelector(".side")));
+  check("landing renders with an entry link and synthetic-data note", await page.evaluate(() => !!document.querySelector(".lp a.lp-enter[href='#overview']") && document.querySelector(".lp-note")?.textContent.toLowerCase().includes("synthetic") && !document.querySelector(".side")));
   await page.click(".lp-enter"); await page.waitForSelector(".side", { timeout: 15000 }).catch(() => {});
   check("landing entry opens the dashboard", await page.evaluate(() => !!document.querySelector(".side") && location.hash === "#overview"));
   await page.goto(BASE + "/#no-such-page", { waitUntil: "domcontentloaded" }); await sleep(800);
