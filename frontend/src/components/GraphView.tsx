@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import type { GraphData } from "../api/types";
 import { CY_STYLE, EDGE_STYLE, NODE_COLOR, NODE_SHAPE, heat } from "./graphStyle";
 import { EXTERNAL_TYPES } from "./ui";
+import { INK } from "../theme";
 
 export type Selection = { kind: "node" | "edge"; id: string } | null;
 
@@ -64,7 +65,7 @@ const GraphView = forwardRef<GraphHandle, GraphViewProps>(function GraphView(pro
   useImperativeHandle(ref, () => ({
     fit: () => cyRef.current?.fit(undefined, 30),
     focus: (id) => { const cy = cyRef.current; if (!cy) return; const n = cy.getElementById(id); if (n.nonempty()) { cy.animate({ center: { eles: n }, zoom: Math.max(cy.zoom(), 1.1) }, { duration: 250 }); } },
-    png: () => cyRef.current?.png({ full: true, scale: 1.5, bg: "#090d12" }),
+    png: () => cyRef.current?.png({ full: true, scale: 1.5, bg: INK.canvas }),
   }));
 
   // build elements when the graph data changes

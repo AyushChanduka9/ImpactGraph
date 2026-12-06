@@ -52,7 +52,7 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
       </aside>
       <main className="main" key={epoch}>
         <div className="banner">Synthetic dataset — not RVCE infrastructure. All probabilities are hypothetical model assumptions, not measured likelihoods.</div>
-        {resetMsg && <div className="banner" style={{ background: "#10261c", borderColor: "#1f5a41", color: "#8be0b3" }}>{resetMsg} <a href="#" onClick={(e) => { e.preventDefault(); setResetMsg(undefined); }}>dismiss</a></div>}
+        {resetMsg && <div className="banner ok">{resetMsg} <a href="#" onClick={(e) => { e.preventDefault(); setResetMsg(undefined); }}>dismiss</a></div>}
         {page === "overview" && <Overview go={go} />}
         {page === "explorer" && <Explorer />}
         {page === "simulator" && <Simulator handoff={handoff} />}

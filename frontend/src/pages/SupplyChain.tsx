@@ -6,6 +6,8 @@ import DepGraph from "../components/DepGraph";
 import GraphView from "../components/GraphView";
 import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, num, pct, useAction, useAsync } from "../components/ui";
 import { useCore } from "../data";
+import { NODE_COLOR } from "../components/graphStyle";
+import { INK } from "../theme";
 
 export default function SupplyChain({ go }: { go: Go }) {
   const { graph, reload } = useCore();
@@ -38,10 +40,10 @@ export default function SupplyChain({ go }: { go: Go }) {
       <div className="grid g2">
         <Card title="Bundled sample SBOMs (hand-authored in Syft's CycloneDX layout)">
           {samples.loading ? <Spinner /> : samples.error ? <ErrorBox error={samples.error} onRetry={samples.reload} /> : samples.data?.map((s) => (
-            <div key={s.name} className="row" style={{ padding: "6px 0", borderBottom: "1px solid #1a2330" }}>
+            <div key={s.name} className="row" style={{ padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
               <div><b>{s.application}</b> <span className="faint">{s.components} components · CycloneDX {s.spec_version}</span><div className="mono faint">{s.name}</div></div><span className="spacer" />
               <select value={appFor[s.name] ?? s.suggested_application_id ?? ""} onChange={(e) => setAppFor({ ...appFor, [s.name]: e.target.value })}><option value="">(no application)</option>{apps.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-              <button className="btn primary small" disabled={importSample.busy} onClick={() => importSample.run(s.name, (appFor[s.name] ?? s.suggested_application_id) || null)}>Import</button></div>))}
+              <button className="btn small" disabled={importSample.busy} onClick={() => importSample.run(s.name, (appFor[s.name] ?? s.suggested_application_id) || null)}>Import</button></div>))}
           {importSample.error != null && <ErrorBox error={importSample.error} />}
         </Card>
         <Card title="Upload a CycloneDX JSON SBOM">
@@ -51,7 +53,7 @@ export default function SupplyChain({ go }: { go: Go }) {
             <div className="faint">The document is validated server-side (bomFormat, specVersion 1.4–1.6, components, dependencies, vulnerabilities). Invalid files are rejected with the reasons.</div></div>
         </Card>
       </div>
-      {last && <div className="banner" style={{ background: "#10261c", borderColor: "#1f5a41", color: "#8be0b3", marginTop: 12 }}>{last}</div>}
+      {last && <div className="banner ok" style={{ marginTop: 12 }}>{last}</div>}
       <Card title="Imported SBOMs" right={<button className="btn small" onClick={list.reload}>refresh</button>} className="" >
         {list.loading ? <Spinner /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : !list.data?.length ? <Empty>No SBOM imported yet. Import a sample or upload a file.</Empty> :
           <div className="scroll" style={{ maxHeight: 260 }}><table><thead><tr><th>Application</th><th>File</th><th className="num">Components</th><th className="num">Direct</th><th className="num">Transitive</th><th className="num">Vuln.</th><th className="num">New nodes</th><th className="num">Matched</th><th /></tr></thead><tbody>
@@ -87,7 +89,7 @@ function Detail({ rec, go }: { rec: SbomRecord; go: Go }) {
           {comps.map((c) => <tr key={c.key}><td>{c.name}</td><td>{c.version}</td><td><span className={`tag ${c.scope === "direct" ? "acc" : ""}`}>{c.scope}</span></td><td>{c.licenses.join(", ") || "–"}</td><td className="mono faint">{c.purl}</td>
             <td>{c.vulnerabilities.map((v) => <div key={v.id}><span className="mono">{v.id}</span> <span className="tag warn">CVSS {v.cvss ?? "–"}{v.cvss_derived_from_severity ? " (band)" : ""}</span><span className="tag">{v.severity}</span>{v.exploit_available && <span className="tag bad">exploit</span>}{v.patch_available && <span className="tag ok">patch</span>}</div>)}</td></tr>)}</tbody></table></div>
         {vulns.length === 0 && <div className="faint" style={{ marginTop: 6 }}>This SBOM supplied no vulnerability metadata; none is invented.</div>}</Card>}
-      {tab === "tree" && <Card title="Dependency relationships (application → direct → transitive)"><DepGraph rec={rec} height={520} /><div className="row faint"><span className="li"><span className="sq" style={{ background: "#b58cff" }} />application</span><span className="li"><span className="sq" style={{ background: "#6fd66f" }} />direct</span><span className="li"><span className="sq" style={{ background: "#8ea84a" }} />transitive</span><span className="li"><span className="sq" style={{ background: "#f5a524" }} />has vulnerability metadata</span></div></Card>}
+      {tab === "tree" && <Card title="Dependency relationships (application → direct → transitive)"><DepGraph rec={rec} height={520} /><div className="row faint"><span className="li"><span className="sq" style={{ background: NODE_COLOR.application }} />application</span><span className="li"><span className="sq" style={{ background: INK.ok }} />direct</span><span className="li"><span className="sq" style={{ background: NODE_COLOR.software_dependency }} />transitive</span><span className="li"><span className="sq" style={{ background: INK.warn }} />has vulnerability metadata</span></div></Card>}
       {tab === "network" && <Card title="Imported packages inside the college network graph" right={<label className="faint"><input type="checkbox" checked={onlyImported} onChange={() => setOnlyImported(!onlyImported)} /> show only imported packages + consuming application</label>}>
         <GraphView data={graph} importedIds={importedIds} onlyIds={only} height={560} fitToken={Number(onlyImported)} />
         <div className="faint">Lime halo = package imported or matched by this SBOM ({importedIds.size} nodes). Edges point consumer → package.</div></Card>}

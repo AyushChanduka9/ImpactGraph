@@ -4,6 +4,7 @@ import { Card, Empty, ErrorBox, Spinner, Stat, TYPE_LABEL, fmtSec, num, pct, use
 import { useCore } from "../data";
 import type { Go } from "../App";
 import { NODE_COLOR } from "../components/graphStyle";
+import { INK, TOOLTIP } from "../theme";
 
 export default function Overview({ go }: { go: Go }) {
   const { graph, dataset, scenarios, controls } = useCore();
@@ -17,6 +18,7 @@ export default function Overview({ go }: { go: Go }) {
   const critical = graph.nodes.filter((n) => n.criticality >= 5);
   const ctlBy = (cat: string) => controls.filter((c) => c.category === cat);
   const zoneName = (id: string) => graph.zones.find((z) => z.id === id)?.name ?? id;
+  const typeData = Object.entries(s.nodes_by_type).map(([t, v]) => ({ t: TYPE_LABEL[t] ?? t, v, c: NODE_COLOR[t] })).sort((a, b) => b.v - a.v);
   const top = latest.data ? [...latest.data.nodes].filter((n) => !n.is_entry || n.compromise_probability < 1).sort((a, b) => b.risk_contribution - a.risk_contribution).slice(0, 10) : [];
   const zoneRisk = latest.data ? [...latest.data.zones].sort((a, b) => b.expected_compromised - a.expected_compromised).filter((z) => z.nodes > 0) : [];
 
@@ -33,9 +35,9 @@ export default function Overview({ go }: { go: Go }) {
       </div>
       <div className="grid g2" style={{ marginTop: 12 }}>
         <Card title="Components by type">
-          <ResponsiveContainer width="100%" height={230}><BarChart data={Object.entries(s.nodes_by_type).map(([t, v]) => ({ t: TYPE_LABEL[t] ?? t, v, c: NODE_COLOR[t] })).sort((a, b) => b.v - a.v)} layout="vertical" margin={{ left: 40 }}>
-            <CartesianGrid stroke="#1d2735" horizontal={false} /><XAxis type="number" stroke="#667" /><YAxis type="category" dataKey="t" stroke="#9ab" width={110} fontSize={11} />
-            <Tooltip contentStyle={{ background: "#121821", border: "1px solid #243042" }} /><Bar dataKey="v" name="components">{Object.keys(s.nodes_by_type).map((t) => <Cell key={t} fill={NODE_COLOR[t]} />)}</Bar></BarChart></ResponsiveContainer>
+          <ResponsiveContainer width="100%" height={230}><BarChart data={typeData} layout="vertical" margin={{ left: 40 }}>
+            <CartesianGrid stroke={INK.grid} horizontal={false} /><XAxis type="number" stroke={INK.axis} /><YAxis type="category" dataKey="t" stroke={INK.muted} width={110} fontSize={11} interval={0} />
+            <Tooltip {...TOOLTIP} /><Bar dataKey="v" name="components">{typeData.map((d) => <Cell key={d.t} fill={d.c} />)}</Bar></BarChart></ResponsiveContainer>
         </Card>
         <Card title="Security controls">
           <table><thead><tr><th>Category</th><th className="num">Deployed</th><th className="num">Candidate</th><th>Types</th></tr></thead><tbody>
@@ -54,13 +56,13 @@ export default function Overview({ go }: { go: Go }) {
         <Card title="Risk distribution by network zone (expected compromised components)">
           {!latest.data ? <Empty>Run a simulation to populate zone risk.</Empty> :
             <ResponsiveContainer width="100%" height={Math.max(220, zoneRisk.length * 24)}><BarChart data={zoneRisk.map((z) => ({ name: z.name, v: +z.expected_compromised.toFixed(3), p: z.probability_any_compromised }))} layout="vertical" margin={{ left: 60 }}>
-              <CartesianGrid stroke="#1d2735" horizontal={false} /><XAxis type="number" stroke="#667" /><YAxis type="category" dataKey="name" stroke="#9ab" width={130} fontSize={11} />
-              <Tooltip contentStyle={{ background: "#121821", border: "1px solid #243042" }} formatter={(v: number, _n, p: any) => [`${v} (P any = ${pct(p.payload.p)})`, "expected compromised"]} /><Bar dataKey="v" fill="#ff6a6a" /></BarChart></ResponsiveContainer>}
+              <CartesianGrid stroke={INK.grid} horizontal={false} /><XAxis type="number" stroke={INK.axis} /><YAxis type="category" dataKey="name" stroke={INK.muted} width={130} fontSize={11} />
+              <Tooltip {...TOOLTIP} formatter={(v: number, _n, p: any) => [`${v} (P any = ${pct(p.payload.p)})`, "expected compromised"]} /><Bar dataKey="v" fill={INK.danger} /></BarChart></ResponsiveContainer>}
         </Card>
       </div>
       <div className="grid g2" style={{ marginTop: 12 }}>
         <Card title="Available attack scenarios">
-          {scenarios.map((sc) => <div key={sc.id} style={{ padding: "6px 0", borderBottom: "1px solid #1a2330" }}><div className="row"><b>{sc.name}</b><span className="spacer" /><button className="btn small" onClick={() => go("simulator", { scenario_id: sc.id })}>simulate →</button></div>
+          {scenarios.map((sc) => <div key={sc.id} style={{ padding: "6px 0", borderBottom: "1px solid var(--line)" }}><div className="row"><b>{sc.name}</b><span className="spacer" /><button className="btn small" onClick={() => go("simulator", { scenario_id: sc.id })}>simulate →</button></div>
             <div className="faint">{sc.description}</div><div>{sc.mitre_techniques.slice(0, 3).map((t) => <span className="tag" key={t}>{t.split(" ")[0]}</span>)}</div></div>)}
         </Card>
         <Card title="Recent simulation runs" right={<button className="btn small" onClick={sims.reload}>refresh</button>}>

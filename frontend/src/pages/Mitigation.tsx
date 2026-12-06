@@ -4,11 +4,12 @@ import { api } from "../api/client";
 import type { Admissibility, CompareResult, ReactiveCfg, SimResult } from "../api/types";
 import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, num, pct, useAction } from "../components/ui";
 import { useCore } from "../data";
+import { INK, STRATEGY_COLOR, TOOLTIP } from "../theme";
 import { DEFAULT_REACTIVE, ReactiveForm } from "./Simulator";
 
 const LABEL: Record<string, string> = { no_mitigation: "No mitigation", baseline_controls: "Baseline controls", candidate_preventive: "Candidate preventive", reactive_containment: "Reactive containment", combined: "Combined" };
-const COLOR: Record<string, string> = { no_mitigation: "#ff6a6a", baseline_controls: "#f5a524", candidate_preventive: "#5aa9ff", reactive_containment: "#b58cff", combined: "#4cc38a" };
-const tip = { contentStyle: { background: "#121821", border: "1px solid #243042" } };
+const COLOR = STRATEGY_COLOR;
+const tip = TOOLTIP;
 
 export default function Mitigation() {
   const { scenarios } = useCore();
@@ -46,7 +47,7 @@ function Compare({ res }: { res: CompareResult }) {
   const rows = res.strategies;
   const data = (f: (r: typeof rows[0]) => number) => rows.map((r) => ({ name: LABEL[r.strategy], v: +f(r).toFixed(4), key: r.strategy }));
   const chart = (title: string, f: (r: typeof rows[0]) => number, fmt?: (v: number) => string) => (
-    <Card title={title}><ResponsiveContainer width="100%" height={210}><BarChart data={data(f)} margin={{ left: -10, bottom: 18 }}><CartesianGrid stroke="#1d2735" /><XAxis dataKey="name" stroke="#889" fontSize={10} interval={0} angle={-12} textAnchor="end" height={46} /><YAxis stroke="#889" fontSize={11} />
+    <Card title={title}><ResponsiveContainer width="100%" height={210}><BarChart data={data(f)} margin={{ left: -10, bottom: 18 }}><CartesianGrid stroke={INK.grid} /><XAxis dataKey="name" stroke={INK.axis} fontSize={10} interval={0} angle={-12} textAnchor="end" height={46} /><YAxis stroke={INK.axis} fontSize={11} />
       <Tooltip {...tip} formatter={(v: number) => (fmt ? fmt(v) : v)} /><Bar dataKey="v">{rows.map((r) => <Cell key={r.strategy} fill={COLOR[r.strategy]} />)}</Bar></BarChart></ResponsiveContainer></Card>);
   const best = res.ranking[0];
   const by = Object.fromEntries(rows.map((r) => [r.strategy, r]));
@@ -96,12 +97,12 @@ function Containment({ scenarioId, trials, seed, rc }: { scenarioId: string; tri
   const [res, setRes] = useState<SimResult>();
   const run = useAction(async () => { setRes(await api.runSimulation({ scenario_id: scenarioId, trials, seed, control_set: "baseline", extra_controls: [], reactive: rc })); });
   const r = res?.reactive;
-  return <Card title="Containment actions and what the continuity guard kept" right={<button className="btn primary small" disabled={run.busy} onClick={() => run.run()}>{run.busy ? "Running…" : "Inspect with current settings"}</button>}>
+  return <Card title="Containment actions and what the continuity guard kept" right={<button className="btn small" disabled={run.busy} onClick={() => run.run()}>{run.busy ? "Running…" : "Inspect with current settings"}</button>}>
     <div className="faint">Runs the scenario with reactive containment using the settings above. Each action blocks only relationships in its scope; relationships that would break an essential college service are <b>kept</b> and listed with the reason.</div>
     {run.error != null && <ErrorBox error={run.error} />}{run.busy && <Spinner />}
     {!r && !run.busy && <Empty>No data yet.</Empty>}
     {r && <div className="col" style={{ marginTop: 8 }}>
-      <div className={res!.availability.continuity.admissible ? "banner" : "err"} style={res!.availability.continuity.admissible ? { background: "#10261c", borderColor: "#1f5a41", color: "#8be0b3" } : {}}>{res!.availability.continuity.explanation} ({res!.availability.continuity.hard_rules_satisfied}/{res!.availability.continuity.hard_rules_total} hard rules, {res!.availability.continuity.legitimate_paths_preserved}/{res!.availability.continuity.legitimate_paths_total} legitimate paths, {res!.availability.continuity.cut_relationships} relationships cut)</div>
+      <div className={res!.availability.continuity.admissible ? "banner ok" : "err"}>{res!.availability.continuity.explanation} ({res!.availability.continuity.hard_rules_satisfied}/{res!.availability.continuity.hard_rules_total} hard rules, {res!.availability.continuity.legitimate_paths_preserved}/{res!.availability.continuity.legitimate_paths_total} legitimate paths, {res!.availability.continuity.cut_relationships} relationships cut)</div>
       {r.actions.map((a) => <details key={a.id} className="card"><summary><b>{a.name}</b> <span className="faint mono">{a.id}</span> — blocks <b>{a.blocked_relationships.length}</b> relationships, kept <b>{a.kept_for_continuity_count}</b> · eff {a.effectiveness} · cost {a.implementation_cost} · ops {a.operational_impact}</summary>
         <div className="faint">scope: {a.scope_nodes.length} nodes · {a.candidate_relationships} candidate relationships</div>
         {a.kept_for_continuity.length > 0 ? <div className="scroll" style={{ maxHeight: 200 }}><table><thead><tr><th>Relationship not cut</th><th>Reason</th></tr></thead><tbody>{a.kept_for_continuity.map((k) => <tr key={k.relationship}><td className="mono">{k.relationship}</td><td>{k.reason}</td></tr>)}</tbody></table></div> : <div className="faint">nothing had to be kept</div>}
@@ -128,7 +129,7 @@ function Admiss() {
     {ids.length > 0 && <div style={{ margin: "6px 0", maxHeight: 70, overflow: "auto" }}>{ids.slice(0, 60).map((i) => <span className="tag" key={i}>{i}</span>)}{ids.length > 60 && <span className="faint"> +{ids.length - 60} more</span>}</div>}
     {check.error != null && <ErrorBox error={check.error} />}
     {out && <div className="col" style={{ marginTop: 8 }}>
-      <div className={out.admissible ? "banner" : "err"} style={out.admissible ? { background: "#10261c", borderColor: "#1f5a41", color: "#8be0b3" } : {}}><b>{out.admissible ? "ADMISSIBLE" : "REJECTED"}</b> — {out.explanation}</div>
+      <div className={out.admissible ? "banner ok" : "err"}><b>{out.admissible ? "ADMISSIBLE" : "REJECTED"}</b> — {out.explanation}</div>
       <div className="row"><span className="tag">hard rules {out.rules_satisfied}/{out.rules_total}</span><span className="tag">legitimate paths {out.paths_preserved}/{out.paths_total}</span><span className="tag">network connections cut {pct(out.network_cut_fraction, 0)}</span></div>
       {out.violations.length > 0 && <table><thead><tr><th>Violated rule</th><th>Why</th></tr></thead><tbody>{out.violations.map((v, i) => <tr key={i}><td>{v.rule}</td><td>{v.reason}</td></tr>)}</tbody></table>}</div>}
   </Card>;

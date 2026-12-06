@@ -79,3 +79,7 @@
 - Topology hairpin paths (see PROJECT_SPEC limitations) rely on ACL controls to be suppressed in simulation.
 - RVCE adapter awaits approved, sanitized data.
 - All simulation outputs derive from hypothetical assumptions; none are measured real-world probabilities.
+
+## Post-freeze UI design pass
+- Frontend restyled (warm light theme, OKLCH tokens, Inter + JetBrains Mono self-hosted, single teal accent, 36px controls, quiet motion). Visual layer only: backend, API client, page logic and class names untouched; `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` added as frontend dependencies.
+- Verified: `tsc --noEmit` clean, production build OK, browser smoke 86/86 on a fresh stack. See `frontend/README.md` (Design system).

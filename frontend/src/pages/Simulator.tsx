@@ -6,6 +6,7 @@ import GraphView, { Selection } from "../components/GraphView";
 import { EdgeInspector, NodeInspector } from "../components/Inspector";
 import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, fmtSec, num, pct, useAction } from "../components/ui";
 import { useCore } from "../data";
+import { INK, TOOLTIP } from "../theme";
 
 export const DEFAULT_REACTIVE: ReactiveCfg = { detection_delay: 2, response_delay: 1, isolation_delay: 1, containment_effectiveness: null, detection_probability: 1, trigger: { type: "first_compromise" } };
 type View = "state" | "heat" | "replay" | "path";
@@ -167,7 +168,7 @@ function Results({ res }: { res: SimResult }) {
         </div>
         <Card title="Inspector">
           {selNode ? <div className="col">
-            {nres.get(selNode.id) && <div className="card" style={{ background: "#0c1219" }}><h3>Simulation result</h3><dl className="kv"><dt>P(compromise)</dt><dd><b>{pct(nres.get(selNode.id)!.compromise_probability, 2)}</b> <span className="faint">95% CI {pct(nres.get(selNode.id)!.ci95_low, 2)} – {pct(nres.get(selNode.id)!.ci95_high, 2)}</span></dd>
+            {nres.get(selNode.id) && <div className="card inset"><h3>Simulation result</h3><dl className="kv"><dt>P(compromise)</dt><dd><b>{pct(nres.get(selNode.id)!.compromise_probability, 2)}</b> <span className="faint">95% CI {pct(nres.get(selNode.id)!.ci95_low, 2)} – {pct(nres.get(selNode.id)!.ci95_high, 2)}</span></dd>
               <dt>impact weight</dt><dd>{nres.get(selNode.id)!.impact_weight}</dd><dt>risk contribution</dt><dd>{num(nres.get(selNode.id)!.risk_contribution, 3)}</dd><dt>mean hop depth</dt><dd>{num(nres.get(selNode.id)!.mean_hop_depth)}</dd></dl></div>}
             <NodeInspector node={selNode} nodes={nodes} edges={graph.edges} zoneName={graph.zones.find((z) => z.id === selNode.zone)?.name ?? selNode.zone} onSelect={pick} /></div>
             : selEdge ? <EdgeInspector edge={selEdge} nodes={nodes} onSelect={pick} /> : <Empty>Click a node/edge. Node probabilities come from this run.</Empty>}
@@ -177,8 +178,8 @@ function Results({ res }: { res: SimResult }) {
       {tab === "nodes" && <NodeTable res={res} onPick={(id) => pick(id, "node")} />}
       {tab === "paths" && <PathTable res={res} sel={pathSel} onSel={(p) => { setPathSel(p); setView("path"); }} />}
       {tab === "zones" && <Card title="Zone-level risk"><ResponsiveContainer width="100%" height={Math.max(240, res.zones.length * 26)}><BarChart data={res.zones.filter((z) => z.nodes > 0).map((z) => ({ name: z.name, e: +z.expected_compromised.toFixed(3), p: +(z.probability_any_compromised * 100).toFixed(1) }))} layout="vertical" margin={{ left: 70 }}>
-        <CartesianGrid stroke="#1d2735" horizontal={false} /><XAxis type="number" stroke="#667" /><YAxis type="category" dataKey="name" stroke="#9ab" width={140} fontSize={11} /><Tooltip contentStyle={{ background: "#121821", border: "1px solid #243042" }} /><Bar dataKey="e" name="expected compromised" fill="#ff6a6a" /><Bar dataKey="p" name="P(any) %" fill="#5aa9ff" /></BarChart></ResponsiveContainer></Card>}
-      {tab === "blast" && <Card title="Blast radius distribution (components compromised per trial)"><ResponsiveContainer width="100%" height={260}><BarChart data={Object.entries(res.blast_radius.histogram_components).map(([k, v]) => ({ k: Number(k), v })).sort((a, b) => a.k - b.k)}><CartesianGrid stroke="#1d2735" /><XAxis dataKey="k" stroke="#667" /><YAxis stroke="#667" /><Tooltip contentStyle={{ background: "#121821", border: "1px solid #243042" }} /><Bar dataKey="v" name="trials" fill="#ff8a5a" /></BarChart></ResponsiveContainer>
+        <CartesianGrid stroke={INK.grid} horizontal={false} /><XAxis type="number" stroke={INK.axis} /><YAxis type="category" dataKey="name" stroke={INK.muted} width={140} fontSize={11} /><Tooltip {...TOOLTIP} /><Bar dataKey="e" name="expected compromised" fill={INK.danger} /><Bar dataKey="p" name="P(any) %" fill="#3772bb" /></BarChart></ResponsiveContainer></Card>}
+      {tab === "blast" && <Card title="Blast radius distribution (components compromised per trial)"><ResponsiveContainer width="100%" height={260}><BarChart data={Object.entries(res.blast_radius.histogram_components).map(([k, v]) => ({ k: Number(k), v })).sort((a, b) => a.k - b.k)}><CartesianGrid stroke={INK.grid} /><XAxis dataKey="k" stroke={INK.axis} /><YAxis stroke={INK.axis} /><Tooltip {...TOOLTIP} /><Bar dataKey="v" name="trials" fill={INK.critical} /></BarChart></ResponsiveContainer>
         <div className="faint">mean {num(res.blast_radius.components_per_trial.mean)} · median {res.blast_radius.components_per_trial.median} · p95 {res.blast_radius.components_per_trial.p95} · max {res.blast_radius.components_per_trial.max} · zones reached/trial {num(res.blast_radius.zones_reached_per_trial.mean)} · max depth {num(res.blast_radius.max_hop_depth.mean)}</div></Card>}
       {tab === "reactive" && <ReactivePanel res={res} />}
       {tab === "availability" && <AvailabilityPanel res={res} />}
@@ -191,10 +192,10 @@ function Results({ res }: { res: SimResult }) {
 function Legend({ view }: { view: View }) {
   const li = (c: string, t: string) => <span className="li" key={t}><span className="sq" style={{ background: c }} />{t}</span>;
   return <div className="row" style={{ gap: 4 }}>
-    {view === "state" && <>{li("#ff3b3b", "compromised (P ≥ 50%)")}{li("#c98a1a", "exposed (0 < P < 50%)")}{li("#3a4658", "safe (never compromised)")}<span className="li"><span className="sq" style={{ border: "2px solid #ff7a45" }} />critical asset</span><span className="li"><span className="sw" style={{ borderColor: "#ff6a6a", width: 20 }} />traversed edge (≥ 8% of the most-used edge; width ∝ frequency)</span></>}
-    {view === "heat" && <><span className="li">P(compromise)</span><span className="sq" style={{ width: 120, background: "linear-gradient(90deg, rgb(38,50,66), rgb(255,59,59))" }} /><span className="li">0 → 100%</span></>}
-    {view === "replay" && <>{li("#ff3b3b", "compromised by this step")}{li("#3a4658", "not (yet) compromised")}<span className="li"><span className="sw" style={{ borderColor: "#ff3b3b", width: 20 }} />edge used</span></>}
-    {view === "path" && <>{li("#ffee58", "attack path")}{li("#3a4658", "other")}</>}</div>;
+    {view === "state" && <>{li(INK.danger, "compromised (P ≥ 50%)")}{li(INK.exposed, "exposed (0 < P < 50%)")}{li(INK.safe, "safe (never compromised)")}<span className="li"><span className="sq" style={{ border: `2px solid ${INK.critical}` }} />critical asset</span><span className="li"><span className="sw" style={{ borderColor: INK.danger, width: 20 }} />traversed edge (≥ 8% of the most-used edge; width ∝ frequency)</span></>}
+    {view === "heat" && <><span className="li">P(compromise)</span><span className="sq" style={{ width: 120, background: "linear-gradient(90deg, rgb(225,222,215), rgb(215,52,49))" }} /><span className="li">0 → 100%</span></>}
+    {view === "replay" && <>{li(INK.danger, "compromised by this step")}{li(INK.safe, "not (yet) compromised")}<span className="li"><span className="sw" style={{ borderColor: INK.danger, width: 20 }} />edge used</span></>}
+    {view === "path" && <>{li("#c29a0e", "attack path")}{li(INK.safe, "other")}</>}</div>;
 }
 
 function NodeTable({ res, onPick }: { res: SimResult; onPick: (id: string) => void }) {

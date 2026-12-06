@@ -63,7 +63,7 @@ export default function MlDetectionPage() {
           <div className="row">
             <label className="f" style={{ flex: 1 }}>Scenario preset<select value={preset} onChange={(e) => setPreset(e.target.value)}>{Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
             <label className="f" style={{ width: 80 }}>Seed<input type="number" value={seed} onChange={(e) => setSeed(+e.target.value)} /></label>
-            <button className="btn primary" disabled={gen.busy} onClick={() => gen.run()}>Generate telemetry</button>
+            <button className={`btn ${records.length ? "" : "primary"}`} disabled={gen.busy} onClick={() => gen.run()}>Generate telemetry</button>
           </div>
           {gen.error != null && <ErrorBox error={gen.error} />}
           <p className="faint" style={{ fontSize: 12 }}>{records.length ? `${records.length} synthetic records (one per campus component, 10 features each: CPU, memory, packets/s, bytes sent/received, connections, failed logins, unusual outbound, DNS rate, flow duration).` : "Generate one telemetry window for all 107 components, optionally with an injected attack."}</p>
@@ -71,7 +71,7 @@ export default function MlDetectionPage() {
             <button className="btn" disabled={!records.length || detect.busy} onClick={() => detect.run()}>Run anomaly detection</button>
             <button className="btn" disabled={!records.length || classify.busy} onClick={() => classify.run()}>Run attack classification</button>
             <label className="f" style={{ width: 130 }}>Min. confidence<input type="number" step={0.05} min={0} max={1} value={minConf} onChange={(e) => setMinConf(+e.target.value)} /></label>
-            <button className="btn primary" disabled={!records.length || mkAlerts.busy} onClick={() => mkAlerts.run()}>Generate alerts</button>
+            <button className={`btn ${records.length && !review ? "primary" : ""}`} disabled={!records.length || mkAlerts.busy} onClick={() => mkAlerts.run()}>Generate alerts</button>
           </div>
           {[detect.error, classify.error, mkAlerts.error].map((e, i) => e != null && <ErrorBox key={i} error={e} />)}
           {mkAlerts.result && <p className="faint" style={{ fontSize: 12 }}>{mkAlerts.result.alerts_created} alert(s) created from {records.length} records.</p>}

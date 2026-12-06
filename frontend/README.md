@@ -1,6 +1,6 @@
 # ImpactGraph frontend (Milestone 4)
 
-React 18 + Vite + TypeScript, Cytoscape.js (network graphs), Recharts (charts), plain CSS (dark theme). No state library, no router
+React 18 + Vite + TypeScript, Cytoscape.js (network graphs), Recharts (charts), plain CSS (warm light theme, OKLCH tokens, see "Design system" below). No state library, no router
 (hash-based page switch). **Every number shown comes from the FastAPI backend; the frontend computes nothing about risk.**
 
 ```powershell
@@ -20,6 +20,15 @@ src/
   components/         GraphView (Cytoscape wrapper), graphStyle, Inspector, Legend, DepGraph, ui helpers (useAsync/useAction)
   pages/              Overview, Explorer, Simulator, SupplyChain, Mitigation
 ```
+
+## Design system (visual pass after the release freeze; no behaviour change)
+- **Tokens:** `src/styles.css` `:root` (OKLCH neutrals with a warm cast, one teal accent, semantic ok/warn/danger for data meaning only). `src/theme.ts` holds the
+  hex equivalents for Cytoscape and Recharts, which cannot read OKLCH/CSS variables. Change a colour in both places.
+- **Type:** Inter Variable (optical sizing) and JetBrains Mono Variable, self-hosted via `@fontsource-variable/*` (works offline). Six sizes: 11 / 12 / 13 / 15 / 20 / 28; weights 300-600;
+  negative tracking on display sizes only.
+- **Controls:** 36px buttons and inputs (32px `.small`), one 6px radius; primary = near-black, secondary = transparent with a hairline border; at most one primary button per screen state.
+- **Motion:** 0.24s fade with 4px rise on page entry, 0.15s hover transitions; disabled under `prefers-reduced-motion`.
+- Class names and button/tab text are unchanged (the browser smoke suite selects on them): 86/86 checks pass.
 
 ## Backend endpoints used
 GET `/health`, `/api/dataset`, `/api/graph`, `/api/scenarios`, `/api/controls`, `/api/reactive-actions`, `/api/simulations` (list),

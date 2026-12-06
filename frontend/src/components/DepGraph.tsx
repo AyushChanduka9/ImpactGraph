@@ -1,5 +1,6 @@
 import cytoscape from "cytoscape";
 import { useEffect, useRef } from "react";
+import { INK } from "../theme";
 import type { SbomRecord } from "../api/types";
 
 /** Dependency tree of one imported SBOM (application -> direct -> transitive), drawn from the backend's normalized record. */
@@ -15,14 +16,14 @@ export default function DepGraph({ rec, height = 420 }: { rec: SbomRecord; heigh
     void label;
     const cy = cytoscape({ container: box.current, elements: els, layout: { name: "breadthfirst", roots: "#\\@root", directed: true, spacingFactor: 1.05, padding: 20 } as any, wheelSensitivity: 0.3,
       style: [
-        { selector: "node", style: { label: "data(label)", "font-size": 9, color: "#c9d3e0", "text-valign": "bottom", "text-margin-y": 3, "background-color": "#c6e36a", width: 14, height: 14, "min-zoomed-font-size": 6, shape: "hexagon", "text-outline-width": 2, "text-outline-color": "#090d12" } },
-        { selector: "node[kind='app']", style: { "background-color": "#b58cff", shape: "round-rectangle", width: 30, height: 22, "font-size": 11 } },
-        { selector: "node[kind='direct']", style: { "background-color": "#6fd66f", width: 18, height: 18 } },
-        { selector: "node[kind='transitive']", style: { "background-color": "#8ea84a" } },
-        { selector: "node[kind='unattached']", style: { "background-color": "#556", "border-style": "dashed", "border-width": 1, "border-color": "#99a" } },
-        { selector: "node[kind='vuln']", style: { "background-color": "#f5a524", "border-width": 2, "border-color": "#ff5d5d" } },
-        { selector: "edge", style: { width: 1, "line-color": "#4b5d3c", "target-arrow-color": "#4b5d3c", "target-arrow-shape": "triangle", "curve-style": "bezier", "arrow-scale": 0.6, opacity: 0.7 } },
-        { selector: "edge[scope='direct']", style: { "line-color": "#6fd66f", "target-arrow-color": "#6fd66f", width: 1.6, opacity: 1 } },
+        { selector: "node", style: { label: "data(label)", "font-size": 9, color: INK.text, "text-valign": "bottom", "text-margin-y": 3, "background-color": "#8bad42", width: 14, height: 14, "min-zoomed-font-size": 6, shape: "hexagon", "text-outline-width": 2, "text-outline-color": INK.canvas } },
+        { selector: "node[kind='app']", style: { "background-color": "#8864c0", shape: "round-rectangle", width: 30, height: 22, "font-size": 11 } },
+        { selector: "node[kind='direct']", style: { "background-color": INK.ok, width: 18, height: 18 } },
+        { selector: "node[kind='transitive']", style: { "background-color": "#8bad42" } },
+        { selector: "node[kind='unattached']", style: { "background-color": INK.safe, "border-style": "dashed", "border-width": 1, "border-color": INK.axis } },
+        { selector: "node[kind='vuln']", style: { "background-color": INK.warn, "border-width": 2, "border-color": INK.danger } },
+        { selector: "edge", style: { width: 1, "line-color": INK.axis, "target-arrow-color": INK.axis, "target-arrow-shape": "triangle", "curve-style": "bezier", "arrow-scale": 0.6, opacity: 0.7 } },
+        { selector: "edge[scope='direct']", style: { "line-color": INK.ok, "target-arrow-color": INK.ok, width: 1.6, opacity: 1 } },
       ] });
     return () => cy.destroy();
   }, [rec]);
