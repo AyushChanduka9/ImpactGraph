@@ -1,0 +1,461 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\graphicspath{ {./images/} }
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[version=4]{mhchem}
+\usepackage{stmaryrd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+
+\title{A novel utility metric to measure information loss for generalization and suppression techniques in Privacy Preserving Data publishing. }
+
+\author{Sowmyarani C N\\
+Department of Computer Science and Engineering\\
+R V College of Engineering\\
+Mysore road, Bengaluru, India\\
+sowmyaranicn@rvce.edu.in}
+\date{}
+
+
+\begin{document}
+\maketitle
+\captionsetup{singlelinecheck=false}
+
+
+\begin{abstract}
+Privacy has become a prime importance in this digital era. Personally Identifiable Information (PII) gets collected in various firms such as educational institutions, government organizations, hospitals etc.. The collected data is often published and utilized for the purpose of analysis, research, decision making, advertisement or for the purpose of business. It is the duty of the data curator to store and to publish the data safely. A person who is having accessibility to the data that is published must not be able to identify or learn any new personal or sensitive information of an individual. Statistical Disclosure Control(SDC) is a suite of anonymization techniques. The aim of SDC is post processing the data containing sensitive or personal information and effectively protect the privacy of the participating data subject. However these techniques leads to "information loss ", i.e., any analysis or research carried on such a data might not give a appropriate result. This paper aims to discuss various metrics available to assess the information loss in the processed data and an attempt has been made to propose our technique for measuring the loss.
+\end{abstract}
+
+Keywords- Anonymization, Information Loss, Privacy Preserving Data Publishing, Loss Metric, Identity Disclosure, PII, Utility, SDC.
+
+\section*{I. Introduction}
+The information collected of an individual contains various attributes. In SDC, a microdata is the terminology used to represent a database table which contain information of the data subjects, either people or of any organization. The microdata contains set of attributes[1], different types of attributes are: Direct Identifiers: These attribute identify the person directly like his Full Name, Social security number, Employee id, patient id. Usually such attributes are removed from the data that is to be published. Sensitive/ Private attributes: The attributes that contain information, an individual preferably does not want to share with others. For example salary information, health condition, property information, court cases, religion, political affiliation etc.. If these attributes are removed then there will be no utilization of the published data i.e., most of the analysis can be done on these attributes. Quasi Identifiers or Key Attributes: These attributes when combined with other data sets might lead to disclosure of an individual. For example Address information like ZipCode, Place of work, age, gender, job etc. These are anonymized before publishing.
+
+Across the globe there are entities called data brokers who collect information about people and usually sell it for the purpose of business. These brokers basically compile the personal information of an individual available from the many sources. Some of the sources are medical records, marriage licenses, property records, browsing history, online purchases, court cases, retail stores, social media connections etc. and carry out doxing. Doxing is basically a practice of researching on private information and broadcasting personally identifying information about an individual or organization. Hence it is essential to make use of tools and techniques for disclosure control.Figure 1 shows the general overview of data management and publishing.
+
+\begin{figure}[h]
+\begin{center}
+  \includegraphics[alt={},max width=\textwidth]{c246fb2d-3471-4402-bb37-fa0b6c740cab-1_496_887_1184_1085}
+\captionsetup{labelformat=empty}
+\caption{Fig. 1. Data Management and Publishing.}
+\end{center}
+\end{figure}
+
+User data gets collected at various places such as government offices, educational institutions, hospitals, banks etc. This data may contain personal information. The organizations usually use cloud storage for storing this large amount of information. Data publishing is necessary because the published data may be used to carry out research and to take decisions. The users of the published data are Researcher/Analyst, Surveying organization, data brokers or an intruder. An intruder uses the published data and may use it for causing threats and attacks against the individuals. There are various attacks and the analytical study[2] shows that it is necessary to develop and use the robust anonymity model.
+
+Data protection aims to have legal control and access to the data of the individual. Most of the nations around the globe have implemented Data Protection Act[3]. For example General Data Protection Regulation (UK), ePrivacy Directive(EU) , Data Protection Laws(Jersey \& Guernsey), Federal Data Protection Act(Switzerland), Personal Information Protection and Electronic Documents Act (Canada), Protection ofPrivacy Law (Israel), Personal Data Protection Act (Singapore), Act on the Protection of Personal
+
+Information (Japan), Personal Information Security Specification (China), Information Privacy Act (Australia), General Data Protection Law (Brazil), Personal Data Protection Law (Bahrain) etc. The main aim of these act is to provide the guidance and protocols for the organizations and the government to follow on how to use and publish the personal data, hence protecting the right of the data subject. The paper is organized as follows In section II related work on privacy metrics is discussed. Section III discusses on the various information loss metrices and their calculations. Section IV discusses proposed utility metric. Section V discusses conclusion and future work.
+
+\section*{II. Related Work}
+The data that is collected becomes a liability if it is not utilized appropriately. Since the data contains sensitive attributes and quasi attributes it must be made sure that they are anonymized to prevent disclosure. Over two decades of extensive research in this area many efficient models have been designed to anonymize the data before publishing[ 4][5 ][ 6]. It is also necessary to make sure that the published data does have more information loss such that when analysis is carried out on the original data and the anonymized the results are entirely different. Most of the SDC techniques use cell suppression[7], local and global recoding[8], aggregation and permutation[9], various forms of perturbation[10], generalization[11], noise addition[12] to anonymize the data. Consider a original microdata 'M' shown in Table 1 containing Name as an identifier, Work Class, Age, Zip code and salary as key attributes and health condition as a sensitive attribute. When this microdata has to be published, the identifier is removed and key attributes are anonymized using any of the techniques mentioned before. Table 2 shows the anonymized version of microdata 'M''. Generalization and suppression techniques are used to anonymize table M.
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{TABLE I. Original Microdata (M)}
+\begin{tabular}[t]{|l|l|l|l|l|l|}
+\hline
+Name & Work Class & Age & ZIP Code & Salary & Health Conditions \\
+\hline
+Alice & State Governme nt & 28 & 580023 & 30K & Diabetic \\
+\hline
+Bob & Private & 26 & 580026 & 25 K & BP \\
+\hline
+David & Self Employed & 29 & 580028 & 32 K & Insomnia \\
+\hline
+Ivan & State & 34 & 590023 & 38K & Gastritis \\
+\hline
+Eve & Self Employed & 32 & 590026 & 40 K & High \\
+\hline
+Trudy & Federal & 33 & 590028 & 45 K & Migraine \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{TABLE II. Anonimized Microdata (M')}
+\begin{tabular}[t]{|l|l|l|l|l|}
+\hline
+Work Class & Age & ZIP Code & Salary & Health Conditions \\
+\hline
+Government & [25-30] & 58**** & 30K & Diabetic \\
+\hline
+Government & [25-30] & 5900** & 38K & Gastritis \\
+\hline
+Self Employed & [35-40] & 58**** & 32 K & Insomnia \\
+\hline
+Self Employed & [35-40] & 5900** & 40 K & High cholesterol \\
+\hline
+Private & [30-35] & 58**** & 25 K & BP \\
+\hline
+Private & [30-35] & 5900** & 45 K & Migraine \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+Any SDC technique has two aims: 1. To anonymize the data so as to prevent disclosure 2. To have high utility of the published data or the information loss must be less. However the privacy and utility requirement may rely on specific application of the microdata. It is therefore very crucial to determine the amount of information loss a technique yields when it anonymizes the data. The next section discusses on various metrics that are used in the literature for measuring information loss.
+
+\section*{III. Information loss Metrices}
+In general a microdata contains the attributes can be either a categorical (qualitative) or numerical (quantitative). The information loss is defined as\\
+Definition 1: Let a and aˋ be two values, where a is original value and aˋ is the anonymized or treated value, the amount of deviation of a ˋ from a is called information loss.\\
+This section discusses various existing information loss metrices\\[0pt]
+A. Loss Metric[13] was proposed to determine the amount of loss incurred when generalizations are applied on the categorical data. For example consider the hierarchy for workclass, the ontology of workclass tree is shown in Figure 2.
+
+\begin{figure}[h]
+\begin{center}
+  \includegraphics[alt={},max width=\textwidth]{c246fb2d-3471-4402-bb37-fa0b6c740cab-2_321_968_1187_1099}
+\captionsetup{labelformat=empty}
+\caption{Fig. 2. Ontology of workclass tree(T)}
+\end{center}
+\end{figure}
+
+Let $l$ denote number of leaf nodes in the hierarchy tree T and let $l \mathrm{p}$ denote number of leaf nodes in subtree rooted at P. With generalization, the loss is given by $(l \mathrm{p}-1) /(l-1)$ For example if the attribute value is State govt and if this attribute is generalized to Government, the amount of loss incurred is computed to be = 2/6. The other way of determining the information loss is to assign numerical value for every categorical value. If the generalized value is represented as an interval like [State, Federal] then the information loss is computed as-(Ui- Li)/ (U-L). Consider an example of education level with the domain range of 16.
+
+\section*{Education Level}
+\begin{center}
+\begin{tabular}[t]{|l|l|}
+\hline
+1. Doctorate & 9. 12 Std \\
+\hline
+2. Professional Education & 10. 11Std \\
+\hline
+3. Post Graduate & 11. 10 Std \\
+\hline
+4. Under Graduate & 12. 9 Std \\
+\hline
+5. Associate Prof & 13. 7th-8th Std \\
+\hline
+6. Assistant Prof & 14. 5th-6th Std \\
+\hline
+7. College & 15. 1st-4th Std \\
+\hline
+8. High School & 16. Preschool \\
+\hline
+\end{tabular}
+\end{center}
+
+The attribute Doctorate when generalized to the interval like [Doctorate, Masters] since Masters is assigned a numerical\\
+value 3 and doctorate 1, This leads to loss of: $(3-1) /(16-1)=$ 2/15.
+
+For numerical attribute that is represented as interval computation of loss is discussed as, consider Table 3- the original table, Table 4 and 5 are anonymized versions of the original table. The age attribute is generalized in the anonymized table. The Loss Metric shows the amount of loss incurred with respect to the tables. For Numeric attributes and for each record the information loss is computed as shown in (1), here a and b are numeric data. For entire table the loss is computed using the formula (2).
+
+
+\begin{align*}
+& L M i, j=(b-a) /\left(\max _{j}-\min _{j}\right)  \tag{1}\\
+& L M(Y)=\sum_{i=l}^{|Y|}(L M i, j) \tag{2}
+\end{align*}
+
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table III. Original table(Y)}
+\begin{tabular}[t]{|l|l|l|l|}
+\hline
+Age & Male/Female & Pin & Hobbies \\
+\hline
+10 & Male & 22008 & A \\
+\hline
+10 & Male & 22003 & B \\
+\hline
+20 & Female & 22002 & C \\
+\hline
+30 & Male & 21003 & D \\
+\hline
+40 & Female & 21016 & E \\
+\hline
+60 & Female & 22002 & F \\
+\hline
+70 & Female & 22029 & G \\
+\hline
+50 & Female & 22023 & H \\
+\hline
+5 & Female & 22013 & I \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table iv. Anonymized data(Yˋ)}
+\begin{tabular}[t]{|l|l|l|l|l|}
+\hline
+Age & Male/Female & Pin & Hobbies & Loss \\
+\hline
+[10,50] & * & 22008 & A & $(50-10) / 99=0.4$ \\
+\hline
+[10,50] & * & 22003 & B & $(50-10) / 99=0.4$ \\
+\hline
+[20,40] & * & 22002 & C & $(40-20) / 99=0.20$ \\
+\hline
+[20,40] & * & 21003 & D & $(40-20) / 99=0.20$ \\
+\hline
+[20,40] & * & 21016 & E & $(40-20) / 99=0.20$ \\
+\hline
+[5,70] & * & 22002 & F & $(70-5) / 99=0.65$ \\
+\hline
+[5,70] & * & 22029 & G & $(70-5) / 99=0.65$ \\
+\hline
+[10,50] & * & 22023 & H & $(50-10) / 99=0.4$ \\
+\hline
+[5,70] & * & 22013 & I & $(70-5) / 99=0.65$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{TABLE V. ANONYMIZED DATA(Y")}
+\begin{tabular}[t]{|l|l|l|l|l|}
+\hline
+Age & Male/Female & Pin & Hobbies & Loss \\
+\hline
+[5,10] & * & 21000 & H1 & $(10-5) / 99=0.05$ \\
+\hline
+[5,10] & * & 21000 & H1 & $(10-5) / 99=0.05$ \\
+\hline
+[20,40] & * & 21000 & H2 & $(40-20) / 99=0.20$ \\
+\hline
+[20,40] & * & 21000 & H2 & $(40-20) / 99=0.20$ \\
+\hline
+[20,40] & * & 21000 & H2 & $(40-20) / 99=0.20$ \\
+\hline
+[50,70] & * & 21000 & H3 & $(70-50) / 99=0.60$ \\
+\hline
+[50,70] & * & 21000 & H3 & $(70-50) / 99=0.60$ \\
+\hline
+[50,70] & * & 21000 & H1 & $(70-50) / 99=0.60$ \\
+\hline
+[5,10] & * & 21000 & H3 & $(10-5) / 99=0.05$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+Amount of loss incurred in Table 1 and Table 2 are 3.75 and 2.55 respectively.\\[0pt]
+B. Per record information loss metric [14]- The probabilities of generalized to original are considered to determine the information loss.
+
+Definition: If a variable B is place of residence that is generalized to Bˋ that could be a state or country then the information loss is given by
+
+
+\begin{equation*}
+I L\left(P B, B^{ˋ}, F, G\right)=\sum_{r \varepsilon G} P R I L\left(P B, B^{ˋ}, r 1, r 2\right) \tag{3}
+\end{equation*}
+
+
+where r1 is value taken by B in record r of F and r2 is value taken by B ˋ in record r of G.
+
+For Example: If the place of residence in a record is Bangalore or Karnataka, it could be generalized to India. $\mathrm{P}(\mathrm{B}=$ Bangalore | B'= India) < P(B= Karnataka | B' =India). Since population of India is 1300 million, Karnataka is 67.6 million and bangalore is 12.3 million. PRIL scores when the attribute is generalized to Bangalore and Karnataka is calculated as: $\mathrm{P}\left(\mathrm{B}=\right.$ Bangalore $\mid \mathrm{B}^{\prime}=$ India $)=12.3 / 1300=0.009 . \mathrm{P}(\mathrm{B}=$ Karnataka $\mid \mathrm{B}^{ˋ}=$ India $)=67.6 / 1300=0.052$. Lesser this value indicates there is more information loss.\\[0pt]
+C. Normalized Certainty Penalty (NCP) and Utility Loss (UL) [15,16]
+
+The previous loss metrices discussed were for tabular data. Disclosures may also happen in transactional data. This data set corresponds to the set transactions such as diagnosis contained in the patient's medical record. or the items purchased by a customer (also called as itemset) When these transactions are published it may lead to disclosure. NCP and UL matrices are used to determine the amount of information loss in transaction data.
+
+Let $\mathrm{T}=\{\mathrm{s} 1, \mathrm{~s} 2, \mathrm{~s} 3 \ldots . \mathrm{sm}\}$ be the items. $\mathrm{I} \subseteq \mathrm{T}$ is itemset. $|\mathrm{I}|$ represents number of elements in Item set I. $\mathrm{K}=\{\mathrm{T} 1, \mathrm{~T} 2, \mathrm{~T} 3 \ldots \ldots . \mathrm{TN}\}$ is set of transactions. Given the itemset I in K, support(I,K) represents the number of transactions Tn $\in$ K that I supports in K. Let H represent the generalization hierarchy, NCP metric for an individual item j within the itemset I is defined as:
+
+
+\begin{equation*}
+\text { NCP for } s= \begin{cases}\text { zero } & \text { if } \text { subtree }(\hat{s})=1 \\ \frac{\text { subtree }(\hat{s})}{|I|} & \text { otherwise }\end{cases} \tag{4}
+\end{equation*}
+
+
+here $\hat{\mathrm{s}}$ represents the item that is generalized and is a non-leaf node in H. subtree(s)) is a function, it counts number of non leaf level descendants of $\hat{\mathrm{s}}$ in H. NCP for the dataset D is given by:
+
+
+\begin{equation*}
+N C P(D)=\frac{\sum_{\forall i \in I}(\text { support }(i, K) * N C P(i))}{\sum_{\forall i \in I}(\text { support }(i, K))} \tag{5}
+\end{equation*}
+
+
+The NCP metric penalizes the items based on the amount of generalization. Also more penalties are assigned for items that offer higher support in the original dataset and are mapped to the generalized item. Consider Table 6 and Table 7, examples of original and published hospital data, each transaction has the diagnosis(like m,n,o,p,q,r) that corresponds to different patients.
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table vi. Original Table}
+\begin{tabular}[t]{|l|l|}
+\hline
+Name & Diagnosis \\
+\hline
+Alice & m,n,o,p,q,r \\
+\hline
+Bob & m,n,q,s \\
+\hline
+David & m,q \\
+\hline
+Ivan & n,r,s \\
+\hline
+Eve & m,n \\
+\hline
+Trudy & o,r \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table VII. Published Table T1}
+\begin{tabular}[t]{|l|}
+\hline
+Diagnosis \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+m,n,o,p,q,r,s \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table VIII. Published Table T2}
+\begin{tabular}[t]{|l|}
+\hline
+Diagnosis \\
+\hline
+(m,n,p,q),o,(r,s) \\
+\hline
+(m,n,p,q) (r,s) \\
+\hline
+(m,n,p,q) \\
+\hline
+(m,n,p,q) (r,s) \\
+\hline
+(m,n,p,q) \\
+\hline
+o, (r,s) \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[h]
+\begin{center}
+  \includegraphics[alt={},max width=\textwidth]{c246fb2d-3471-4402-bb37-fa0b6c740cab-4_322_752_1763_220}
+\captionsetup{labelformat=empty}
+\caption{Fig. 3. Hierarchy for Generalization}
+\end{center}
+\end{figure}
+
+Here support(m) to K is 4 since the diagnosis 'm' is appearing in D 4 times. Similarly support(n), support(o), support(p), support(q), support(r) are 4, 2, 1, 2,3 respectively. NCP(m) = $\operatorname{NCP}(\mathrm{n})=\operatorname{NCP}(\mathrm{o})=\operatorname{NCP}(\mathrm{p})=\operatorname{NCP}(\mathrm{q})=\operatorname{NCP}(\mathrm{r})=\operatorname{NCP}(\mathrm{s})=$ $7 / 7=1$.
+
+$$
+\mathrm{NCP}(\mathrm{D})=\frac{(4+4+2+1+2+3) * 1}{(4+4+2+1+2+3)}=1
+$$
+
+When the items are more generalized, i.e., to the root of the hierarchy tree, there is maximum information loss. NCP value ranges between 0 to 1. Lesser this value lower is the information loss.\\[0pt]
+D. Utility Loss (ULoss)[17,18 ]- Given an item $\hat{\mathbf{s}}$ that is generalized, the ULoss is given by
+
+
+\begin{equation*}
+\operatorname{ULoss}(\hat{s})=(2|\hat{s}|-1) /(2|I|-1) * \operatorname{Wt}(\hat{s}) *(\operatorname{support}(s, D)) / N \tag{6}
+\end{equation*}
+
+
+here | $\hat{\mathrm{s}}$ | is total number of items in I that are mapped to $\hat{\mathrm{s}}$. $\mathrm{Wt}(\hat{\mathrm{s}})$ is weight assigning function, it assigns weight according to perceived importance of $\hat{\mathrm{s}}$ in the analysis. support(s,D) is the number of time s has appeared in K and N is number of transactions. The UL for an anonymized dataset d is given as shown in (7).
+
+
+\begin{equation*}
+U L(d)=\sum_{\forall s \in I} U L(\hat{\mathrm{~s}})+\sum_{\forall \text { suppressed item im } \in I} Z(s m) \tag{7}
+\end{equation*}
+
+
+where Z(sm) is a function, it assigns a penalty that is specified by the data publisher. Hence ULoss basically measures the information loss caused by both suppression and generalization. The items that are generalized are penalized based on their support, weight and size in the anonymized data set. Consider an Table 8, the diagnosis $\mathrm{i}=\{\mathrm{o}, \mathrm{r}\}$ is generalized to $\hat{1}=\{\mathrm{o},(\mathrm{r}, \mathrm{s})\}$. assuming $\mathrm{wt}(\hat{1})=1$, the ULoss(î) is computed as: $\operatorname{ULoss}(\mathrm{i})=\left(\begin{array}{ll}22 & -1\end{array}\right) /(27-1) * 1 * 4 / 6=0.0153$.
+
+\section*{IV. Proposed Utility Metric}
+The other way of generalizing any numeric data is by representing with greater than and less than symbol. For example Table 3 can be anonymized and published as Table 9.
+
+\begin{table}[h]
+\begin{center}
+\captionsetup{labelformat=empty}
+\caption{table ix. Anonymized data(Y"ˋ)}
+\begin{tabular}[t]{|l|l|l|l|l|}
+\hline
+Age & Gender & Zip & Hobby & Loss \\
+\hline
+>=5 & * & 21000 & H1 & $(99-5) / 99=0.94$ \\
+\hline
+>=5 & * & 21000 & H1 & $(99-5) / 99=0.94$ \\
+\hline
+>=20 & * & 21000 & H2 & $(99-20) / 99=0.79$ \\
+\hline
+>=20 & * & 21000 & H2 & $(99-20) / 99=0.79$ \\
+\hline
+>=20 & * & 21000 & H2 & $(99-20) / 99=0.79$ \\
+\hline
+>=50 & * & 21000 & H3 & $(99-50) / 99=0.49$ \\
+\hline
+>=50 & * & 21000 & H3 & $(99-50) / 99=0.49$ \\
+\hline
+>=50 & * & 21000 & H1 & $(99-50) / 99=0.49$ \\
+\hline
+>=5 & * & 21000 & H3 & $(99-5) / 99=0.49$ \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+In such case the information loss can be computed as given in (8), here i is a record\\
+Gi= (Domain Value- Actual Value)/ Domain Value
+
+The total Information Loss(IL) for entire microdata is then computed as given in (9).
+
+
+\begin{equation*}
+I L=\sum_{i=I}^{|N|}(G i) \tag{9}
+\end{equation*}
+
+
+where N is total number of records in the table. The domain value is the range of attribute values. In table 9 since the age attribute is generalized and the domain value of age is 1 to 99 the larger the generalization more is the information loss. The other way of computing the loss is considering the maximum and minimum values of the attribute range.
+
+The anonymization models designed to anonymize the data cueses information loss hence effects the utilization of the data. It is therefore essential to compute the amount of loss incurred when the data gets anonymized using information loss metric. The paper addresses the various metrices on different types of data. As a part of future work we would like to propose a new anonymization model and a metric for Big data.
+
+\section*{References}
+[1] Domingo-Ferrer, J., \& Mateo-Sanz, J. M., "Practical data-oriented microaggregation for statistical disclosure control," IEEE Transactions on Knowledge and data Engineering, vol. 14(1), pp. 189-201, 2002.\\[0pt]
+[2] Sowmyarani, C. N., \& Dayananda P, "Analytical Study on Privacy Attack Models in Privacy Preserving Data Publishing," Security Solutions and Applied Cryptography in Smart Grid Communications, IGI Global, pp. 98-116, 2017.\\[0pt]
+[3] Greenleaf, Graham, Global Tables of Data Privacy Laws and Bills , 145 Privacy Laws \& Business International Report, (5th Ed 2017) (January 31, 2017). (2017) pp. 14-26. Available at SSRN: \href{https://ssrn.com/abstract=2992986}{https://ssrn.com/abstract=2992986}.\\[0pt]
+[4] Sweeney.L, "k-anonymity: A model for protecting privacy," International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems, vol. 10(05),pp. 557-570, 2002.\\[0pt]
+[5] Machanavajjhala, A., Gehrke, J., Kifer, D., \& Venkitasubramaniam, M, "l-diversity: Privacy beyond k-anonymity," 22nd International Conference on Data Engineering (ICDE'06), pp. 24-24, 2006.\\[0pt]
+[6] Li, N., Li, T., \& Venkatasubramanian, S, "t-closeness: Privacy beyond k-anonymity and 1-diversity," 23rd International Conference on Data Engineering, pp. 106-115, 2007.\\[0pt]
+[7] Cox, L. H, "Suppression methodology and statistical disclosure control, " Journal of the American Statistical Association, vol.75(370), pp. 377-385, 1980.\\[0pt]
+[8] Terrovitis, M., Mamoulis, N., \& Kalnis. P, "Local and global recoding methods for anonymizing set-valued data," The VLDB Journal-The International Journal on Very Large Data Bases, 20(1), 83-106, 2011.\\[0pt]
+[9] Domingo-Ferrer, J., \& Trujillo-Rasua. R, "Microaggregation-and permutation-based anonymization of movement data," Information Sciences,vol. 208, pp. 55-80, 2012.\\[0pt]
+[10] Yao, L., Wang, X., Chen, Z., \& Wu. G, "Privacy Preservation in Publishing Electronic Health Records Based on Perturbation," International Conference on Security and Privacy in New Computing Environments, Springer, Cham, pp. 125-140, 2019.\\[0pt]
+[11] Liu, W., Pei, M., Cheng, C., She, W., \& Wu, C. Q, " An Improved Data Anonymization Algorithm for Incomplete Medical Dataset Publishing," International Conference on Healthcare Science and Engineering, Springer, Singapore, pp. 115-128, 2018, September.\\[0pt]
+[12] Eide, Sebastian Probst, Paul Francis, Cristian Daniel Berneanu, Sasa Juric, Pawel Obrok, "Systems and methods for anonymized statistical database queries using noise elements," U.S. Patent Application 15/783,306, filed February 22, 2018.\\[0pt]
+[13] Iyengar, V.S, "Transforming data to satisfy privacy constraints,": SIGKDD 2002, pp. 279-288, 2002.\\[0pt]
+[14] Domingo-Ferrer, J., \& Mateo-Sanz, J. M. "Resampling for statistical confidentiality in contingency tables," Computers and Mathematics with Applications, 38(11), 13-32, 1999.\\[0pt]
+[15] Terrovitis, M., Mamoulis, N., \& Kalnis, P, "Local and global recoding methods for anonymizing set-valued data," VLDB Journal-The International Journal on Very Large Data Bases, 20(1), 83-106, 2011.\\[0pt]
+[16] Loukides, G., \& Gkoulalas-Divanis, A, "Utility-preserving transaction data anonymization with low information loss," Expert systems with applications, 39(10), 9764-9777, 2012.\\[0pt]
+[17] Xu, J., Wang, W., Pei, J., Wang, X., Shi, B., \& Fu, A. W. C. "Utility-based anonymization using local recoding," Proceedings of the 12th ACM SIGKDD international conference on Knowledge discovery and data mining,ACM, pp. 785-790, 2006.\\[0pt]
+[18] Ibrahim, M. H. A., Zhou, K., \& Ren, J. R "Privacy Characterization and Quantification in Data Publishing," IEEE Trans. Knowl. Data Eng, 2018.
+
+
+\end{document}

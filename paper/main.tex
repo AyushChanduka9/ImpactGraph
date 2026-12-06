@@ -1,0 +1,626 @@
+% ImpactGraph -- IEEE conference paper
+% Compile with pdfLaTeX (Overleaf: upload this folder, main document = main.tex). Needs IEEEtran.cls (bundled with TeX Live / Overleaf).
+% Every number in this paper comes from paper/results/results.json, produced by paper/scripts/generate_results.py
+% (seed 42, 2,000 trials unless stated). Figures: paper/scripts/make_figures.py and paper/scripts/screenshots.mjs.
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}  % Times, as required by IEEE
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{balance}
+\graphicspath{{figures/}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\newcommand{\E}{\mathbb{E}}
+% one author, styled like the reference template (upright Times, name the same size as the details); 7.6 pt so that
+% three authors fit side by side (the template's 9 pt only fits two per row)
+\newcommand{\authorbox}[3]{{\fontsize{7.6}{9.6}\selectfont\begin{tabular}[t]{@{}c@{}}
+#1\\
+Department of #2\\
+R V College of Engineering\\
+Mysore road, Bengaluru, India\\
+#3
+\end{tabular}}}
+
+\begin{document}
+
+\title{ImpactGraph: Monte Carlo Simulation of Internal and Supply-Chain Attack Propagation in an Engineering-College Network}
+
+% two rows of three authors
+\author{%
+\begin{tabular}{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}
+\authorbox{Veena Gadad}{Computer Science and Engineering}{veenagadad@rvce.edu.in} &
+\authorbox{Ayush Chanduka}{Computer Science and Engineering}{ayushchanduka.cy@rvce.edu.in} &
+\authorbox{Porapu Sai Abhirishi}{Information Science and Engineering}{psaiabhirish.is24@rvce.edu.in} \\ \noalign{\vskip 12pt}
+\authorbox{Srivar Reddy Sathyavolu}{Information Science and Engineering}{ssrivarreddy.is24@rvce.edu.in} &
+\authorbox{Nehal Baid}{Computer Science and Engineering}{nehalbaid.cs24@rvce.edu.in} &
+\authorbox{Arigela Thapaswi}{Computer Science and Engineering}{arigelathapaswi.cs24@rvce.edu.in}
+\end{tabular}}
+
+\maketitle
+
+\begin{abstract}
+A single compromised device or third-party component can travel far through a college network, yet administrators
+rarely know how far, or which defences shorten that path most. This paper presents ImpactGraph, a platform that models
+a college's infrastructure and third-party dependencies as a typed dependency graph and estimates attack propagation
+with a seeded Monte Carlo engine. Four MITRE ATT\&CK-mapped scenarios are supported: a compromised student device, a
+faculty credential compromise, a malicious software dependency and a compromised vendor or API. Hop probabilities
+combine relationship-level transitions, access conditions, vulnerabilities and security controls; CycloneDX SBOM
+import, reactive containment, a service-continuity guard and ML-based entry-point detection complete the system. On a
+107-component engineering-college model, a compromised student device reaches a critical asset in 40.0\% of 2,000
+trials. Preventive controls cut expected impact by 82--97\% across scenarios, against 29--60\% for reactive containment
+alone, and segmentation of student and laboratory zones is the most valuable single control.
+\end{abstract}
+
+\begin{IEEEkeywords}
+attack graphs, Monte Carlo simulation, cyber risk, blast radius, software supply chain, SBOM, CycloneDX, MITRE ATT\&CK,
+mitigation analysis, campus network security, anomaly detection
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+Educational institutions are among the most frequently attacked sectors: their networks are open by design, their
+users change every semester and their budgets for security operations are small. A typical engineering college
+operates student and guest wireless networks, computer laboratories, faculty and administrative segments, a
+public-facing application layer (admissions, learning management, student and faculty portals), core identity and
+database services, and an increasing number of cloud and vendor integrations such as e-mail suites, payment
+gateways and ERP synchronisation. Beneath the applications sits a software supply chain of open-source packages
+whose compromise can reach every consumer at once, as incidents such as Log4Shell \cite{log4shell} and the
+SolarWinds intrusion \cite{cisa_solarwinds} demonstrated.
+
+Vulnerability scanners list weaknesses, and network diagrams list connections, but neither answers the questions an
+administrator actually faces: \emph{if this device is compromised, which systems are likely to follow, how likely
+is it that a critical asset is reached, and which defence reduces that risk most for the effort it costs?} These
+questions are inherently probabilistic. Whether an attacker crosses a given relationship depends on access
+conditions, permissions, exploitable vulnerabilities and the controls in place, and the overall outcome is a
+distribution rather than a single path.
+
+This paper addresses the research question: \emph{given a college network and its third-party dependencies, how
+can a cyberattack propagate, which components are most likely to be compromised, what is its potential blast
+radius, and which defensive measures reduce the impact most effectively?} The contributions are:
+\begin{enumerate}
+\item a normalized, adapter-based infrastructure schema and a typed dependency graph of an engineering college
+      (107 components, 492 relationships, 14 zones, 26 security controls) that separates network connectivity from
+      logical access, trust, management, hosting, data-access, API and software-dependency relationships;
+\item a scenario-driven attack-transition model in which propagation follows only declared relationship types and
+      directions, respects permissions, preconditions and network reachability, and never invents attack paths;
+\item a reproducible Monte Carlo engine with common random numbers, per-node compromise probabilities with Wilson
+      confidence intervals, attack-path ranking, blast-radius distributions and criticality-weighted impact;
+\item preventive and time-based reactive mitigation, evaluated under hard service-continuity rules and compared
+      across five strategies with a transparent, Pareto-aware ranking;
+\item CycloneDX SBOM ingestion that extends the graph with transitive dependencies and models compromise flowing from
+      a package to its consumers, and an ML detection layer that proposes, but never forces, simulation entry points.
+\end{enumerate}
+
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:arch}
+describes the architecture and Section~\ref{sec:model} the infrastructure and threat model.
+Section~\ref{sec:engine} formalises the propagation model, and Section~\ref{sec:supply} covers supply-chain analysis,
+mitigation and detection. Section~\ref{sec:results} reports the experimental results, Section~\ref{sec:discussion}
+discusses limitations, and Section~\ref{sec:conclusion} concludes.
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\textbf{Attack graphs.} Sheyner \emph{et al.} \cite{sheyner2002} generated attack graphs with model checking, and
+MulVAL \cite{mulval} derived them from Datalog rules over vulnerability and configuration facts. Ingols \emph{et al.}
+\cite{ingols2006} scaled generation to large enterprise networks. These systems enumerate what is \emph{possible};
+probabilistic extensions such as dynamic Bayesian networks \cite{frigault2008} attach likelihoods to exploits but
+assume a vulnerability-centric model and usually omit organisational relationships such as trust, management and
+vendor access.
+
+\textbf{Propagation models.} The independent-cascade model of Kempe \emph{et al.} \cite{kempe2003} describes how
+activation spreads over a graph with independent per-edge probabilities and admits an equivalent live-edge
+formulation that is well suited to Monte Carlo estimation \cite{kroese2014}. ImpactGraph adopts this formulation,
+but derives each edge probability from relationship semantics, vulnerabilities and controls rather than treating it
+as a free parameter.
+
+\textbf{Threat knowledge.} MITRE ATT\&CK \cite{attack} catalogues adversary tactics and techniques; we use it to
+anchor each scenario (e.g. T1078 Valid Accounts, T1195 Supply Chain Compromise, T1199 Trusted Relationship). CVSS
+\cite{cvss31} rates vulnerability severity; following its own guidance, we use the score only as an ordinal band,
+never as a probability.
+
+\textbf{Software supply chain.} Ohm \emph{et al.} \cite{ohm2020} surveyed malicious open-source packages, and ENISA
+\cite{enisa2021} documented the growth of supply-chain attacks. SBOM standards, in particular CycloneDX
+\cite{cyclonedx} and the NTIA minimum elements \cite{ntia2021}, make dependency structure machine-readable, and tools
+such as Syft, OSV-Scanner and Dependency-Track \cite{syft,osvscanner,deptrack} produce and analyse them. These tools
+report \emph{which} packages are vulnerable; ImpactGraph uses the same data to estimate \emph{what a compromised
+package can reach} in an institution's graph.
+
+\textbf{Detection.} Isolation Forest \cite{liu2008} and Random Forest \cite{breiman2001} are established baselines
+for anomaly detection and attack classification, and UNSW-NB15 \cite{moustafa2015} is a widely used public benchmark.
+Our contribution here is not a new detector but a controlled coupling of detection output to impact simulation.
+
+% =====================================================================
+\section{System Architecture}\label{sec:arch}
+Fig.~\ref{fig:arch} shows the architecture. Data enter through dataset adapters that map an institution's inventory
+onto a single normalized schema (nodes, relationships, zones, security controls, scenarios and continuity rules) and
+validate it before use; replacing the inventory with another institution's export therefore requires a new adapter,
+not changes to the graph or simulation code. The graph is held in NetworkX \cite{networkx} as a directed multigraph
+with typed nodes and edges. A transition compiler turns a scenario and the graph into a table of attack transitions,
+which the NumPy \cite{numpy} Monte Carlo engine samples. Reactive containment, a continuity guard and a mitigation
+comparator operate on that engine. A FastAPI service exposes simulation, comparison, SBOM and ML endpoints, and a
+React dashboard with Cytoscape.js \cite{cytoscapejs} renders the graph, propagation overlays and mitigation results
+(Figs.~\ref{fig:explorer} and \ref{fig:dash}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_architecture.pdf}
+\caption{ImpactGraph architecture. The ML layer only proposes a scenario and entry point; the simulation itself is
+unchanged by it.}
+\label{fig:arch}
+\end{figure*}
+
+% =====================================================================
+\section{Infrastructure and Threat Model}\label{sec:model}
+\subsection{Campus dependency graph}
+The engineering-college model contains 107 logical components: 19 endpoint groups (student laptops, mobiles and
+personal devices, laboratory workstations, faculty, administrative and finance machines), 20 network devices, 14
+infrastructure assets, 12 applications, 9 databases, 6 vendors, 5 APIs, 4 cloud services, 15 software packages and 3
+external networks. Endpoint groups represent populations of devices rather than single hosts. Components are placed
+in 14 zones (Fig.~\ref{fig:zones}); 342 of the 492 relationships cross zone boundaries.
+
+Relationships are typed: \texttt{network\_connection} (192), \texttt{access} (71), \texttt{management} (38),
+\texttt{software\_dependency} (36), \texttt{service\_dependency} (29), \texttt{authentication}, \texttt{trust} and
+\texttt{data\_access} (28 each), \texttt{vendor\_supplies} (21), \texttt{hosted\_on} (13) and
+\texttt{api\_integration} (8). Each carries a permission level, optional preconditions (e.g. valid credentials, VPN
+session), an assigned base transition probability and a flag marking it as essential to a legitimate service.
+Each node has a criticality from 1 to 5, and vulnerabilities are attached to the nodes that carry them. Six security
+controls are deployed in the baseline and 20 further controls are available as candidates; each has an assigned
+effectiveness, a relative implementation cost and an operational-impact index. Ten hard continuity rules encode
+service flows that must survive any mitigation, for example \emph{students reach the portal and LMS},
+\emph{administration reaches the ERP} and \emph{every application reaches its database and authentication service}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_zones.pdf}
+\caption{Zones of the campus model with component counts. Line width is proportional to the number of
+relationships between two zones; shaded zones are external or third-party.}
+\label{fig:zones}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{shot_explorer_graph.png}
+\caption{Network Explorer of the ImpactGraph dashboard: all 107 components grouped by zone, with the propagation
+overlay of the student-device run (red intensity = compromise probability, bold edges = most traversed transitions).}
+\label{fig:explorer}
+\end{figure*}
+
+\subsection{Attack scenarios}
+Table~\ref{tab:scenarios} lists the four scenarios. Each declares its entry points with an initial compromise
+probability $p^0_k$, the node types it may compromise, and \emph{transition rules}: which relationship types are
+traversable and in which direction. A rule with direction \emph{forward} lets an attacker at the edge source reach
+the target; \emph{reverse} lets an attacker at the target reach the source. The latter is essential for software
+dependencies, which are stored as \emph{consumer}$\rightarrow$\emph{package} but propagate compromise from the package
+to its consumers. Availability-only relationships (\texttt{service\_dependency}) are never attack transitions,
+external networks are transit only, and a faculty credential compromise moves through identity and access
+relationships but not through raw network adjacency. Attack paths are therefore never listed by hand: they emerge
+from the graph and the rules.
+
+\begin{table}[t]
+\caption{Attack scenarios (transitions = compiled attack hops)}
+\label{tab:scenarios}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.05cm}ccc@{}}
+\toprule
+Scenario & ATT\&CK techniques & Entries & Rules & Transitions \\
+\midrule
+Student device & T1078, T1021, T1210, T1550 & 3 & 9 & 374 \\
+Faculty credential & T1566, T1078, T1021, T1550 & 4 & 8 & 220 \\
+Software dependency & T1195.001, T1195.002, T1190 & 8 & 10 & 410 \\
+Vendor / API & T1199, T1195, T1078 & 8 & 12 & 446 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Propagation Model and Monte Carlo Engine}\label{sec:engine}
+\subsection{Transition compilation}
+For a scenario $\sigma$, an edge $e=(u,v)$ of type $r$ yields an attack transition only if a rule for $r$ exists, the
+source and target types are applicable, the edge permission meets the rule's minimum, every precondition $c$ of the
+edge has a non-zero scenario probability $P(c)$, and, for logical channels that require one, a
+\texttt{network\_connection} path exists between the endpoints (computed on the graph, honouring any what-if cuts).
+
+\subsection{Per-hop probability}
+Fig.~\ref{fig:hop} summarises how the success probability $p_t$ of transition $t$ into victim $v$ is built. The
+relationship component is
+\begin{equation}
+p_{\mathrm{norm}} = \min\!\left(1,\; b_e\, s_r\, s_\sigma\right) \prod_{c \in C_e} P(c),
+\end{equation}
+where $b_e$ is the edge's base probability and $s_r,s_\sigma$ are rule and scenario scales. Each vulnerability $i$ of
+$v$ contributes an exploitation uplift
+\begin{equation}
+u_i = U_{\max}\cdot \mathrm{band}(\mathrm{CVSS}_i)\cdot m_i \cdot R_{\mathrm{patch}}(v),
+\end{equation}
+with $U_{\max}=0.5$, $\mathrm{band}=1, 0.75, 0.5, 0.25$ for scores $\ge 9$, $\ge 7$, $\ge 4$ and below, $m_i=1$ if a
+public exploit exists and $0.35$ otherwise, and $R_{\mathrm{patch}}$ the residual fraction left by dependency patching.
+The normal route and each exploit are combined with a noisy-OR, and the controls $K_t$ that apply to the hop act as
+independent layers:
+\begin{align}
+p_{\mathrm{att}} &= 1-(1-p_{\mathrm{norm}})\prod_i (1-u_i), \\
+p_t &= p_{\mathrm{att}} \prod_{j \in K_t} (1-\eta_j),
+\end{align}
+where $\eta_j$ is the effectiveness of control $j$. Identity controls (MFA, least privilege) and endpoint
+protection act on the victim side, API authentication and vendor restrictions on either end, and firewall ACLs and
+segmentation on zone-crossing edges or traffic through the filtering device. A vulnerable component is therefore
+\emph{not} compromised by default: its vulnerability only raises the probability of a hop that an attacker must
+still reach.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_hop.pdf}
+\caption{Construction of the per-hop success probability $p_t$.}
+\label{fig:hop}
+\end{figure}
+
+\subsection{Monte Carlo estimation}
+Each trial follows the live-edge form of the independent-cascade model \cite{kempe2003}. Entry $k$ is compromised if
+$U_k<p^0_k$, transition $t$ is \emph{live} if $U_t<p_t$, and the compromised set is everything reachable from
+compromised entries over live transitions. A level-order breadth-first search, in deterministic node and edge order,
+records for every compromised node the discovering transition (its attack-path parent) and its hop depth; each node
+is compromised at most once, so cycles terminate. The uniforms come from a seeded NumPy generator in a layout that
+depends only on the transition table. Runs with the same seed therefore share common random numbers \cite{law2015}:
+strengthening a control can only shrink each trial's compromise set, which makes before/after comparisons paired and
+low-variance. The default is 2,000 trials, up to 10,000.
+
+\subsection{Metrics}
+For $T$ trials with $k_v$ compromises of node $v$, the compromise probability is $\hat p_v = k_v/T$ with a Wilson 95\%
+interval \cite{wilson1927}. The blast radius of a trial is the number of compromised components. With criticality
+weights $w(c)=2^{c-1}$, the expected impact is
+\begin{equation}
+\E[I] = \frac{1}{T}\sum_{\tau=1}^{T}\sum_{v\in S_\tau} w(c_v) = \sum_v \hat p_v\, w(c_v),
+\end{equation}
+where $S_\tau$ is the compromised set of trial $\tau$; the maximum attainable value in the model is 748. Probability,
+impact weight and risk contribution $\hat p_v w(c_v)$ are reported separately. Further outputs include the probability
+of reaching any criticality-5 asset, ranked attack paths to each scenario's target assets, zones reached, and the
+probability that an essential service or one of its essential dependencies is affected.
+
+\subsection{Reactive containment}
+Containment is modelled in discrete time with one hop per step (Fig.~\ref{fig:timeline}). Let $\tau$ be the step at
+which a configured trigger occurs in a trial (first compromise, a critical asset, a compromise count or a watched
+zone). Detection happens at $\tau+\delta_d$, response at $+\delta_r$ and isolation becomes effective at $+\delta_i$
+(defaults 2, 1 and 1). A hop that completes at or after the effective step uses $p_t(1-c_t)$, where
+$c_t = 1-\prod_a (1-\eta_a)$ over the containment actions $a$ whose scope blocks it: endpoint isolation, vendor
+account disabling, communication blocking, application isolation and emergency containment. Components compromised
+earlier stay compromised. Detection is a deterministic trigger with an optional detection probability drawn from a
+separate random stream, so attack draws are identical with and without containment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_timeline.pdf}
+\caption{Reactive containment timeline with default delays.}
+\label{fig:timeline}
+\end{figure}
+
+% =====================================================================
+\section{Supply Chain, Mitigation and Detection}\label{sec:supply}
+\subsection{SBOM ingestion}
+CycloneDX 1.4--1.6 JSON documents are validated structurally, package URLs are canonicalised, duplicate components
+are merged and nested components are treated as bundled with their parent. Dependencies that point to unknown
+references are reported rather than created, and cycles are rejected so that packages form a DAG. Components reachable
+from the root are classified as direct or transitive; packages become \texttt{software\_dependency} nodes linked
+\emph{consumer}$\rightarrow$\emph{package}, existing nodes are matched by PURL, and vulnerabilities are imported only
+if the SBOM supplies them. Compromise flows package$\rightarrow$consumer only through the reverse dependency rule, so an
+application never compromises its own libraries (Fig.~\ref{fig:supply}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_supply.pdf}
+\caption{Propagation from a compromised transitive dependency (\texttt{qs}) of the student portal after SBOM import;
+$P$ is the compromise probability over 2,000 trials.}
+\label{fig:supply}
+\end{figure}
+
+\subsection{Mitigation strategies and continuity}
+Five strategies are simulated with the same seed and trial layout: \emph{no mitigation}, \emph{baseline} controls,
+\emph{preventive} (baseline plus the candidate preventive controls relevant to the scenario: MFA, segmentation,
+firewall ACLs, least privilege, dependency patching, vendor restriction and API authentication), \emph{reactive}
+(baseline plus containment) and \emph{combined}. Before any containment action is applied, a continuity guard
+evaluates its cut set. A cut is inadmissible if it violates a continuity rule, removes an essential relationship,
+removes more than half of all network connections or more than a quarter of the components, so the system can never
+recommend disconnecting the campus. Admissible strategies are ranked by residual expected impact; cost and
+operational impact are shown alongside rather than folded into an opaque score, and Pareto-efficient strategies on
+(impact, cost, operational impact) are flagged. A one-at-a-time analysis gives the marginal value of every single
+control.
+
+\subsection{ML-assisted entry-point selection}
+Per-component telemetry with ten features (CPU and memory utilisation, packet rate, bytes sent and received, active
+connections, failed logins, unusual outbound volume, DNS request rate, flow duration) is generated by a seeded
+per-component-class traffic model with four attack profiles matching the scenarios. An Isolation Forest trained on
+normal training windows flags anomalies, and a Random Forest classifies the attack category. A flagged and classified
+component becomes an \emph{alert} that proposes a scenario and entry point; only after an analyst confirms it does
+the engine run, using the scenario's own entry probability. ML confidence is never mixed into transition
+probabilities. The same two model types are also trained and evaluated on the official UNSW-NB15 partitions
+\cite{moustafa2015} as an external benchmark, kept separate from the campus models.
+
+% =====================================================================
+\section{Experimental Results}\label{sec:results}
+All experiments use seed 42 and 2,000 trials unless stated, on a single CPU thread with Python 3.10.
+
+\subsection{Scenario outcomes}
+Table~\ref{tab:results} reports the baseline outcome of each scenario. A compromised student device has the highest
+chance of gaining a foothold (94.4\%) and reaches at least one critical asset in 40.0\% of trials, with 12.19
+components compromised on average. The vendor/API scenario is the most damaging: it reaches a critical asset in
+67.0\% of trials and has the largest expected impact (123.9) and maximum blast radius (62), because vendor
+integrations land directly in the application and database tiers. The software-dependency scenario has a smaller
+median blast radius but a 58.1\% chance of reaching a critical asset. Faculty credential compromise spreads least
+(median 4) because it cannot move over raw network adjacency.
+
+\begin{table}[t]
+\caption{Baseline outcomes (2,000 trials, seed 42)}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Metric & Student & Faculty & Dependency & Vendor \\
+\midrule
+P(foothold) & 0.944 & 0.776 & 0.917 & 0.872 \\
+$\E$[compromised] & 12.19 & 8.43 & 11.91 & 14.07 \\
+P(critical asset) & 0.400 & 0.402 & 0.581 & 0.670 \\
+$\E$[impact] (max 748) & 83.0 & 69.7 & 101.4 & 123.9 \\
+Blast radius median / p95 & 7 / 42 & 4 / 28 & 6 / 40 & 5 / 47 \\
+Blast radius max & 58 & 39 & 55 & 62 \\
+Zones reached (mean) & 3.78 & 3.40 & 3.92 & 4.11 \\
+P(essential service hit) & 0.486 & 0.496 & 0.620 & 0.670 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:blast} shows the blast-radius distributions. All four are heavy-tailed: most trials stay small, but in
+the student, dependency and vendor scenarios 6.8\%, 5.3\% and 11.2\% of trials reach 40 or more components. Reporting only the mean would hide exactly the
+outcomes that matter most for planning. Fig.~\ref{fig:heat} shows which zones each scenario reaches. The DMZ,
+application tier, core services and cloud are exposed in every scenario (0.25--0.55), confirming that the shared
+service layer is the common choke point. The most frequent path to a critical asset in the student scenario runs
+from student laptops through the remote-access VPN gateway to the single sign-on identity provider (about 4\% of trials).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_blast.pdf}
+\caption{Complementary cumulative distribution of blast radius per scenario (log scale).}
+\label{fig:blast}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_zone_heat.pdf}
+\caption{Probability that each zone has at least one compromised component.}
+\label{fig:heat}
+\end{figure}
+
+\subsection{Mitigation comparison}
+Fig.~\ref{fig:mitig} and Table~\ref{tab:mitig} compare the five strategies. The deployed baseline already removes
+21--35\% of the unmitigated impact. Candidate preventive controls are the strongest single strategy in every
+scenario (82--97\% reduction); the software-dependency scenario benefits most, because patching and segmentation of
+the services tier cut both the entry probability and the onward paths. Reactive containment alone achieves 29--60\% at
+a quarter of the preventive cost (9 versus 35 effort units); it is least effective for faculty credentials, whose short
+paths (a mean maximum depth of 1.8 hops per trial) are largely complete before isolation takes effect at step 4. Adding containment to
+preventive controls brings only a small further gain, but in the student scenario it lowers the number of components
+compromised before containment from 7.66 to 4.89. Every strategy satisfied all ten continuity rules, and in the
+paired comparison no trial of a stronger strategy compromised more components than the unmitigated trial with the same
+random numbers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_mitigation.pdf}
+\caption{Expected impact under the five mitigation strategies.}
+\label{fig:mitig}
+\end{figure}
+
+\begin{table}[t]
+\caption{Relative reduction of expected impact versus no mitigation}
+\label{tab:mitig}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Strategy & Student & Faculty & Dep. & Vendor & Cost & Ops \\
+\midrule
+Baseline & 35\% & 21\% & 25\% & 24\% & 0 & 0.00 \\
+Preventive & 87\% & 82\% & 97\% & 85\% & 35 & 0.75 \\
+Reactive & 60\% & 29\% & 43\% & 43\% & 9 & 0.51 \\
+Combined & 88\% & 82\% & 97\% & 85\% & 44 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:controls} gives the marginal value of individual controls for the student scenario. Segmenting the
+student and laboratory zones removes 50.0 impact points, and segmenting services from databases removes another 41.4.
+Per unit of effort, emergency containment (13.3), MFA for privileged accounts (12.6) and student/lab segmentation (12.5)
+offer the best value. This ranking is the kind of evidence an administrator can take to a budget discussion.
+
+\begin{table}[t]
+\caption{Marginal value of single controls on top of the baseline (student device)}
+\label{tab:controls}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Control & Type & $\Delta\E[I]$ & Cost & $\Delta\E[I]$/cost \\
+\midrule
+Student/lab segmentation & preventive & 50.0 & 4 & 12.5 \\
+Services--DB segmentation & preventive & 41.4 & 4 & 10.4 \\
+Emergency containment & reactive & 26.6 & 2 & 13.3 \\
+MFA on SSO & preventive & 22.5 & 2 & 11.3 \\
+MFA for privileged accounts & preventive & 12.6 & 1 & 12.6 \\
+Application isolation & reactive & 10.5 & 2 & 5.3 \\
+Least privilege (admin) & preventive & 9.9 & 3 & 3.3 \\
+MFA on VPN & preventive & 9.6 & 1 & 9.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{shot_mitigation_charts.png}
+\caption{Mitigation dashboard for the student-device scenario, showing the same five-strategy comparison as
+Table~\ref{tab:mitig}.}
+\label{fig:dash}
+\end{figure*}
+
+\subsection{Sensitivity of reactive containment}
+Fig.~\ref{fig:sens} varies the detection delay and the containment effectiveness for the student scenario. Expected
+impact rises almost linearly with detection delay, from 36.2 at immediate detection to 78.0 at a six-step delay,
+approaching the uncontained 83.0. Even perfectly effective containment leaves an impact of 48.5, because everything
+compromised before the effective step remains compromised. Detection speed therefore matters more than the strength of
+the response, which supports investing in monitoring of student and laboratory zones.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_sensitivity.pdf}
+\caption{Expected impact versus detection delay (left) and containment effectiveness (right), student device.}
+\label{fig:sens}
+\end{figure}
+
+\subsection{Supply-chain case study}
+A CycloneDX SBOM of the student portal (52 components: 3 direct and 49 transitive) was imported. It added 50 package
+nodes and 135 relationships, matched 2 existing packages, and grew the graph to 157 nodes and 627 relationships.
+Starting from a compromised transitive package (\texttt{qs} 6.7.0, entry probability 1), the compromise reaches
+\texttt{express} in 37.1\% and \texttt{body-parser} in 28.8\% of trials, the faculty and student portals in 9.1\% and
+7.9\%, and the student records database in 6.7\% (Fig.~\ref{fig:supply}). The expected blast radius is 2.99, with a
+95th percentile of 9 and a maximum of 54: the typical case stays inside the software tier, but rare trials break out
+into the core services. Because \texttt{express} is shared by two portals, one deep dependency exposes both.
+
+\subsection{ML detection}
+Table~\ref{tab:ml} summarises the detectors. On held-out campus telemetry (3,000 windows from an independent seed;
+1,769 normal, 1,231 attack) the Isolation Forest reaches an F1 of 0.858 at a 5.4\% false-positive rate, and the
+Random Forest classifies the five classes with 93.5\% accuracy and a macro-F1 of 0.911 (Fig.~\ref{fig:cm}). The
+hardest classes are malicious-dependency and vendor-access activity, which are confused with normal traffic in 15\%
+and 18\% of cases. On the UNSW-NB15 test partition (82,332 flows) the unsupervised Isolation Forest is much weaker
+(F1 0.596), and the 10-class Random Forest reaches a macro-F1 of 0.511, limited by rare classes such as Analysis and
+Backdoor. Used as an attack-versus-normal detector, the same Random Forest achieves a recall of 0.983 at a 30.2\%
+false-positive rate. Removing 8,541 test rows that duplicate training rows changes the results only slightly (macro-F1
+0.542), which argues against leakage. These figures show why ImpactGraph keeps an analyst in the loop before an alert
+becomes a simulation.
+
+\begin{table}[t]
+\caption{Detection results on held-out data}
+\label{tab:ml}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Data & Model & Prec. & Recall & F1 & AUC \\
+\midrule
+Campus & Isolation Forest & 0.912 & 0.809 & 0.858 & 0.935 \\
+Campus & Random Forest (5-class) & \multicolumn{4}{c}{acc. 0.935, macro-F1 0.911} \\
+UNSW-NB15 & Isolation Forest & 0.876 & 0.451 & 0.596 & 0.820 \\
+UNSW-NB15 & RF attack vs normal & 0.800 & 0.983 & 0.882 & 0.981 \\
+UNSW-NB15 & RF (10-class) & \multicolumn{4}{c}{acc. 0.722, macro-F1 0.511} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig_ml_cm.pdf}
+\caption{Row-normalised confusion matrix of the campus Random Forest.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Convergence and performance}
+Fig.~\ref{fig:conv} shows that the estimate of $\E$[compromised] stabilises quickly. At 2,000 trials the half-width of
+the 95\% interval is $\pm 0.55$ components (about 4.5\% of the mean), and at 10,000 trials it is $\pm 0.25$. Across ten
+independent seeds at 2,000 trials the estimate ranges from 12.27 to 13.34 (mean 12.71). Table~\ref{tab:bench} lists
+measured run times, which grow linearly in the number of trials; a full 10,000-trial run with all metrics takes about
+one second, fast enough for interactive what-if analysis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_convergence.pdf}
+\caption{Left: $\E$[compromised] and 95\% interval versus trials (seed 42). Right: spread over ten seeds at 2,000
+trials.}
+\label{fig:conv}
+\end{figure}
+
+\begin{table}[t]
+\caption{Run time per simulation (best of 5, single thread)}
+\label{tab:bench}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenario & Transitions & 2,000 trials & 10,000 trials \\
+\midrule
+Student device & 374 & 0.21 s & 1.02 s \\
+Faculty credential & 220 & 0.15 s & 0.67 s \\
+Software dependency & 410 & 0.21 s & 0.99 s \\
+Vendor / API & 446 & 0.23 s & 1.04 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+The results are conditional on the model's parameters. Base transition probabilities, condition probabilities,
+control effectiveness, containment delays, costs and criticality weights are analyst-assigned and have not yet been
+calibrated against incident data, so the numbers should be read as comparative estimates (which scenario is worse,
+which control helps more) rather than as forecasts of real-world frequencies. The sensitivity analysis is a first step
+toward quantifying this dependence. The independent-edge assumption ignores correlations, such as one stolen
+credential enabling many accesses at once. The time model advances one hop per step, which simplifies attacker speed
+and detection dynamics, and detective controls act as static hop interdiction rather than driving the containment
+timeline. The greedy admissible cut is deterministic but not guaranteed to be maximal. Availability is reported as an
+exposure indicator rather than an outage model. Finally, the campus detectors are evaluated on telemetry from the same
+generator used for training; the UNSW-NB15 results give a more conservative external reference.
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+ImpactGraph turns a college's infrastructure inventory, its third-party relationships and its software bills of
+materials into a quantitative, reproducible picture of attack propagation. Instead of a list of vulnerabilities, it
+reports how likely each component is to be compromised, how large the blast radius can become and which defences
+shorten it most, while guaranteeing that recommended actions keep essential services running. On the
+engineering-college model, the vendor/API and software-dependency scenarios carry the highest probability of reaching
+critical assets. Preventive controls, led by segmentation of student and laboratory zones and MFA on identity
+services, remove most of the expected impact, and fast detection matters more than strong containment.
+
+Future work will calibrate parameters from institutional incident and audit data, extend the sensitivity analysis to
+all parameters, model correlated credential reuse and continuous-time attacker behaviour, integrate live
+vulnerability feeds through OSV-Scanner and Dependency-Track, and evaluate the ML layer on real campus telemetry.
+
+\section*{Acknowledgment}
+The authors thank the Department of Computer Science and Engineering, R V College of Engineering, for its support of
+this work.
+
+% =====================================================================
+\balance
+\begin{thebibliography}{00}
+\bibitem{log4shell} National Vulnerability Database, ``CVE-2021-44228 (Apache Log4j2 remote code execution),'' NIST, 2021. [Online]. Available: \url{https://nvd.nist.gov/vuln/detail/CVE-2021-44228}
+\bibitem{cisa_solarwinds} CISA, ``Advanced persistent threat compromise of government agencies, critical infrastructure, and private sector organizations,'' Alert AA20-352A, Dec. 2020.
+\bibitem{sheyner2002} O. Sheyner, J. Haines, S. Jha, R. Lippmann, and J. M. Wing, ``Automated generation and analysis of attack graphs,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 2002, pp. 273--284.
+\bibitem{mulval} X. Ou, S. Govindavajhala, and A. W. Appel, ``MulVAL: A logic-based network security analyzer,'' in \emph{Proc. 14th USENIX Security Symp.}, 2005.
+\bibitem{ingols2006} K. Ingols, R. Lippmann, and K. Piwowarski, ``Practical attack graph generation for network defense,'' in \emph{Proc. 22nd Annu. Computer Security Applications Conf. (ACSAC)}, 2006, pp. 121--130.
+\bibitem{frigault2008} M. Frigault, L. Wang, A. Singhal, and S. Jajodia, ``Measuring network security using dynamic Bayesian network,'' in \emph{Proc. 4th ACM Workshop on Quality of Protection}, 2008, pp. 23--30.
+\bibitem{kempe2003} D. Kempe, J. Kleinberg, and \'E. Tardos, ``Maximizing the spread of influence through a social network,'' in \emph{Proc. 9th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2003, pp. 137--146.
+\bibitem{kroese2014} D. P. Kroese, T. Brereton, T. Taimre, and Z. I. Botev, ``Why the Monte Carlo method is so important today,'' \emph{WIREs Computational Statistics}, vol. 6, no. 6, pp. 386--392, 2014.
+\bibitem{attack} B. E. Strom, A. Applebaum, D. P. Miller, K. C. Nickels, A. G. Pennington, and C. B. Thomas, ``MITRE ATT\&CK: Design and philosophy,'' MITRE Corp., Tech. Rep., 2018.
+\bibitem{cvss31} FIRST, ``Common Vulnerability Scoring System v3.1: Specification document,'' 2019. [Online]. Available: \url{https://www.first.org/cvss/v3.1/specification-document}
+\bibitem{ohm2020} M. Ohm, H. Plate, A. Sykosch, and M. Meier, ``Backstabber's knife collection: A review of open source software supply chain attacks,'' in \emph{Proc. DIMVA}, 2020, pp. 23--43.
+\bibitem{enisa2021} ENISA, ``ENISA threat landscape for supply chain attacks,'' European Union Agency for Cybersecurity, Jul. 2021.
+\bibitem{cyclonedx} OWASP Foundation, ``CycloneDX bill of materials specification,'' version 1.5, 2023. [Online]. Available: \url{https://cyclonedx.org/specification/overview/}
+\bibitem{ntia2021} NTIA, ``The minimum elements for a software bill of materials (SBOM),'' U.S. Dept. of Commerce, Jul. 2021.
+\bibitem{syft} Anchore, ``Syft: CLI tool and library for generating a software bill of materials.'' [Online]. Available: \url{https://github.com/anchore/syft}
+\bibitem{osvscanner} Google, ``OSV-Scanner: Vulnerability scanner written in Go which uses the data provided by osv.dev.'' [Online]. Available: \url{https://github.com/google/osv-scanner}
+\bibitem{deptrack} OWASP, ``Dependency-Track: Component analysis platform.'' [Online]. Available: \url{https://github.com/DependencyTrack/dependency-track}
+\bibitem{liu2008} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc. 8th IEEE Int. Conf. Data Mining (ICDM)}, 2008, pp. 413--422.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+\bibitem{moustafa2015} N. Moustafa and J. Slay, ``UNSW-NB15: A comprehensive data set for network intrusion detection systems,'' in \emph{Proc. Military Communications and Information Systems Conf. (MilCIS)}, 2015, pp. 1--6.
+\bibitem{networkx} A. A. Hagberg, D. A. Schult, and P. J. Swart, ``Exploring network structure, dynamics, and function using NetworkX,'' in \emph{Proc. 7th Python in Science Conf. (SciPy)}, 2008, pp. 11--15.
+\bibitem{numpy} C. R. Harris \emph{et al.}, ``Array programming with NumPy,'' \emph{Nature}, vol. 585, pp. 357--362, 2020.
+\bibitem{cytoscapejs} M. Franz, C. T. Lopes, G. Huck, Y. Dong, O. Sumer, and G. D. Bader, ``Cytoscape.js: A graph theory library for visualisation and analysis,'' \emph{Bioinformatics}, vol. 32, no. 2, pp. 309--311, 2016.
+\bibitem{law2015} A. M. Law, \emph{Simulation Modeling and Analysis}, 5th ed. New York, NY, USA: McGraw-Hill, 2015.
+\bibitem{wilson1927} E. B. Wilson, ``Probable inference, the law of succession, and statistical inference,'' \emph{J. American Statistical Association}, vol. 22, no. 158, pp. 209--212, 1927.
+\end{thebibliography}
+
+\end{document}

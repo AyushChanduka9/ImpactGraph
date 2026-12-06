@@ -1,0 +1,4916 @@
+{
+ "generated_at": "2026-12-06 20:36",
+ "seed": 42,
+ "trials": 2000,
+ "dataset": {
+  "dataset_id": "synthetic-campus-v1",
+  "dataset_version": "1.0.0",
+  "synthetic": true,
+  "fingerprint": "367649bc43714249e80bbd12852fc4cc64382ae7af8ad7ca6782e2e2e182e907",
+  "node_count": 107,
+  "edge_count": 492,
+  "nodes_by_type": {
+   "external_network": 3,
+   "network_device": 20,
+   "endpoint_group": 19,
+   "application": 12,
+   "infrastructure_asset": 14,
+   "database": 9,
+   "vendor": 6,
+   "api": 5,
+   "cloud_service": 4,
+   "software_dependency": 15
+  },
+  "nodes_by_zone": {
+   "z-external": 3,
+   "z-perimeter": 5,
+   "z-core": 6,
+   "z-student": 6,
+   "z-guest": 4,
+   "z-labs": 8,
+   "z-faculty": 6,
+   "z-admin": 9,
+   "z-dmz": 9,
+   "z-apps": 4,
+   "z-services": 17,
+   "z-vendor": 10,
+   "z-cloud": 5,
+   "z-software": 15
+  },
+  "edges_by_type": {
+   "network_connection": 192,
+   "authentication": 28,
+   "software_dependency": 36,
+   "access": 71,
+   "service_dependency": 29,
+   "management": 38,
+   "trust": 28,
+   "hosted_on": 13,
+   "data_access": 28,
+   "api_integration": 8,
+   "vendor_supplies": 21
+  },
+  "cross_zone_edges": 342,
+  "controls": {
+   "deployed": 6,
+   "candidate": 20
+  }
+ },
+ "zones": {
+  "z-external": "External Internet",
+  "z-perimeter": "Perimeter",
+  "z-core": "Core Network",
+  "z-student": "Student Network",
+  "z-guest": "Guest Network",
+  "z-labs": "Computer Labs",
+  "z-faculty": "Faculty Network",
+  "z-admin": "Administration & Finance",
+  "z-dmz": "DMZ / Public Application Layer",
+  "z-apps": "Internal Application Tier",
+  "z-services": "Core Services & Databases",
+  "z-vendor": "Third-Party Vendors & APIs",
+  "z-cloud": "Cloud Services",
+  "z-software": "Software Supply Chain"
+ },
+ "continuity_rules": 10,
+ "controls": [
+  {
+   "id": "ctl-perimeter-acl",
+   "name": "Perimeter firewall ACLs",
+   "type": "firewall_acl",
+   "category": "preventive",
+   "deployed": true,
+   "effectiveness": 0.6
+  },
+  {
+   "id": "ctl-internal-acl",
+   "name": "Inter-zone firewall ACLs (baseline)",
+   "type": "firewall_acl",
+   "category": "preventive",
+   "deployed": true,
+   "effectiveness": 0.45
+  },
+  {
+   "id": "ctl-waf",
+   "name": "Web application firewall",
+   "type": "firewall_acl",
+   "category": "preventive",
+   "deployed": true,
+   "effectiveness": 0.35
+  },
+  {
+   "id": "ctl-guest-isolation",
+   "name": "Guest network isolation",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "deployed": true,
+   "effectiveness": 0.9
+  },
+  {
+   "id": "ctl-ids-baseline",
+   "name": "Perimeter IDS monitoring",
+   "type": "ids_monitoring",
+   "category": "detective",
+   "deployed": true,
+   "effectiveness": 0.3
+  },
+  {
+   "id": "ctl-endpoint-protection",
+   "name": "Endpoint protection on managed devices",
+   "type": "endpoint_protection",
+   "category": "detective",
+   "deployed": true,
+   "effectiveness": 0.4
+  },
+  {
+   "id": "ctl-mfa-vpn",
+   "name": "MFA on VPN gateway",
+   "type": "mfa",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.85
+  },
+  {
+   "id": "ctl-mfa-sso",
+   "name": "MFA on SSO identity provider",
+   "type": "mfa",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.8
+  },
+  {
+   "id": "ctl-mfa-privileged",
+   "name": "MFA for privileged administration",
+   "type": "mfa",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.85
+  },
+  {
+   "id": "ctl-seg-student-labs",
+   "name": "Segment student and lab networks",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.7
+  },
+  {
+   "id": "ctl-seg-admin-finance",
+   "name": "Segment admin and finance network",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.7
+  },
+  {
+   "id": "ctl-seg-services-db",
+   "name": "Segment core services and databases",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.6
+  },
+  {
+   "id": "ctl-acl-dmz-to-core",
+   "name": "Tighten DMZ-to-core firewall rules",
+   "type": "firewall_acl",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.6
+  },
+  {
+   "id": "ctl-least-priv-admin",
+   "name": "Least privilege for admin tooling",
+   "type": "least_privilege",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.5
+  },
+  {
+   "id": "ctl-least-priv-db",
+   "name": "Least privilege for application DB accounts",
+   "type": "least_privilege",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.4
+  },
+  {
+   "id": "ctl-patch-critical-deps",
+   "name": "Patch critical vulnerable libraries",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.9
+  },
+  {
+   "id": "ctl-patch-all-deps",
+   "name": "Patch all packages with known vulnerabilities",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.8
+  },
+  {
+   "id": "ctl-patch-edge",
+   "name": "Patch VPN appliance and public CMS",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.85
+  },
+  {
+   "id": "ctl-vendor-restriction",
+   "name": "Restrict vendor remote access (JIT, jump host)",
+   "type": "vendor_restriction",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.7
+  },
+  {
+   "id": "ctl-api-auth",
+   "name": "Strong API authentication",
+   "type": "api_authentication",
+   "category": "preventive",
+   "deployed": false,
+   "effectiveness": 0.7
+  },
+  {
+   "id": "ctl-detection-soc",
+   "name": "Monitored detection (SIEM + alerting)",
+   "type": "detection_delay",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.5
+  },
+  {
+   "id": "ctl-response-playbook",
+   "name": "Incident response playbook",
+   "type": "response_delay",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.5
+  },
+  {
+   "id": "ctl-endpoint-isolation",
+   "name": "Automated endpoint isolation",
+   "type": "endpoint_isolation",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.6
+  },
+  {
+   "id": "ctl-vendor-disable",
+   "name": "Vendor account disabling",
+   "type": "vendor_account_disable",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.8
+  },
+  {
+   "id": "ctl-comm-block-api",
+   "name": "Block communication to compromised API/vendor",
+   "type": "communication_block",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.7
+  },
+  {
+   "id": "ctl-emergency-containment",
+   "name": "Targeted emergency containment",
+   "type": "emergency_containment",
+   "category": "reactive",
+   "deployed": false,
+   "effectiveness": 0.9
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "sc-student-device",
+   "name": "Compromised student device",
+   "category": "internal_endpoint_compromise",
+   "mitre": [
+    "T1078 Valid Accounts",
+    "T1021 Remote Services",
+    "T1210 Exploitation of Remote Services",
+    "T1550 Use Alternate Authentication Material"
+   ],
+   "targets": [
+    "app-erp",
+    "app-finance",
+    "app-exam-mgmt",
+    "db-student-records",
+    "db-erp",
+    "db-finance",
+    "db-exam",
+    "db-identity",
+    "svc-ad",
+    "svc-sso-idp",
+    "svc-vm-cluster"
+   ],
+   "entries": [
+    {
+     "node": "stu-ep-laptops",
+     "p0": 0.6
+    },
+    {
+     "node": "stu-ep-mobiles",
+     "p0": 0.4
+    },
+    {
+     "node": "stu-ep-byod",
+     "p0": 0.8
+    }
+   ],
+   "rules": [
+    {
+     "rel": "network_connection",
+     "dir": "forward"
+    },
+    {
+     "rel": "access",
+     "dir": "forward"
+    },
+    {
+     "rel": "authentication",
+     "dir": "forward"
+    },
+    {
+     "rel": "data_access",
+     "dir": "forward"
+    },
+    {
+     "rel": "management",
+     "dir": "forward"
+    },
+    {
+     "rel": "trust",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "reverse"
+    },
+    {
+     "rel": "api_integration",
+     "dir": "forward"
+    }
+   ]
+  },
+  {
+   "id": "sc-faculty-credential",
+   "name": "Faculty credential compromise",
+   "category": "credential_compromise",
+   "mitre": [
+    "T1566 Phishing",
+    "T1078 Valid Accounts",
+    "T1021 Remote Services",
+    "T1550 Use Alternate Authentication Material"
+   ],
+   "targets": [
+    "app-erp",
+    "app-finance",
+    "app-exam-mgmt",
+    "db-student-records",
+    "db-erp",
+    "db-finance",
+    "db-exam",
+    "db-identity",
+    "svc-ad",
+    "svc-sso-idp",
+    "svc-vm-cluster"
+   ],
+   "entries": [
+    {
+     "node": "fac-ep-laptops",
+     "p0": 0.5
+    },
+    {
+     "node": "fac-ep-desktops",
+     "p0": 0.3
+    },
+    {
+     "node": "fac-ep-research",
+     "p0": 0.25
+    },
+    {
+     "node": "fac-ep-hod",
+     "p0": 0.15
+    }
+   ],
+   "rules": [
+    {
+     "rel": "access",
+     "dir": "forward"
+    },
+    {
+     "rel": "authentication",
+     "dir": "forward"
+    },
+    {
+     "rel": "data_access",
+     "dir": "forward"
+    },
+    {
+     "rel": "trust",
+     "dir": "forward"
+    },
+    {
+     "rel": "management",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "reverse"
+    },
+    {
+     "rel": "api_integration",
+     "dir": "forward"
+    }
+   ]
+  },
+  {
+   "id": "sc-dependency-compromise",
+   "name": "Malicious or vulnerable third-party dependency",
+   "category": "software_supply_chain",
+   "mitre": [
+    "T1195.001 Compromise Software Dependencies and Development Tools",
+    "T1195.002 Compromise Software Supply Chain",
+    "T1190 Exploit Public-Facing Application"
+   ],
+   "targets": [
+    "app-erp",
+    "app-finance",
+    "app-exam-mgmt",
+    "db-student-records",
+    "db-erp",
+    "db-finance",
+    "db-exam",
+    "db-identity",
+    "svc-ad",
+    "svc-sso-idp",
+    "svc-vm-cluster"
+   ],
+   "entries": [
+    {
+     "node": "pkg-log4j-core",
+     "p0": 0.45
+    },
+    {
+     "node": "pkg-commons-text",
+     "p0": 0.35
+    },
+    {
+     "node": "pkg-lodash",
+     "p0": 0.3
+    },
+    {
+     "node": "pkg-moodle-plugin-quiz",
+     "p0": 0.3
+    },
+    {
+     "node": "pkg-openssl",
+     "p0": 0.25
+    },
+    {
+     "node": "pkg-jackson-databind",
+     "p0": 0.2
+    },
+    {
+     "node": "pkg-pillow",
+     "p0": 0.15
+    },
+    {
+     "node": "pkg-urllib3",
+     "p0": 0.1
+    }
+   ],
+   "rules": [
+    {
+     "rel": "software_dependency",
+     "dir": "reverse"
+    },
+    {
+     "rel": "network_connection",
+     "dir": "forward"
+    },
+    {
+     "rel": "access",
+     "dir": "forward"
+    },
+    {
+     "rel": "authentication",
+     "dir": "forward"
+    },
+    {
+     "rel": "data_access",
+     "dir": "forward"
+    },
+    {
+     "rel": "management",
+     "dir": "forward"
+    },
+    {
+     "rel": "trust",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "reverse"
+    },
+    {
+     "rel": "api_integration",
+     "dir": "forward"
+    }
+   ]
+  },
+  {
+   "id": "sc-vendor-compromise",
+   "name": "Compromised third-party vendor or external API",
+   "category": "third_party_compromise",
+   "mitre": [
+    "T1199 Trusted Relationship",
+    "T1195 Supply Chain Compromise",
+    "T1078 Valid Accounts"
+   ],
+   "targets": [
+    "app-erp",
+    "app-finance",
+    "app-exam-mgmt",
+    "db-student-records",
+    "db-erp",
+    "db-finance",
+    "db-exam",
+    "db-identity",
+    "svc-ad",
+    "svc-sso-idp",
+    "svc-vm-cluster",
+    "api-payment-gateway"
+   ],
+   "entries": [
+    {
+     "node": "ven-managed-it",
+     "p0": 0.3
+    },
+    {
+     "node": "ven-erp",
+     "p0": 0.3
+    },
+    {
+     "node": "ven-library-saas",
+     "p0": 0.3
+    },
+    {
+     "node": "ven-payment-gateway",
+     "p0": 0.2
+    },
+    {
+     "node": "ven-sms-provider",
+     "p0": 0.25
+    },
+    {
+     "node": "ven-open-source-registries",
+     "p0": 0.1
+    },
+    {
+     "node": "api-erp-vendor-sync",
+     "p0": 0.2
+    },
+    {
+     "node": "api-payment-gateway",
+     "p0": 0.15
+    }
+   ],
+   "rules": [
+    {
+     "rel": "vendor_supplies",
+     "dir": "forward"
+    },
+    {
+     "rel": "software_dependency",
+     "dir": "reverse"
+    },
+    {
+     "rel": "access",
+     "dir": "forward"
+    },
+    {
+     "rel": "management",
+     "dir": "forward"
+    },
+    {
+     "rel": "trust",
+     "dir": "forward"
+    },
+    {
+     "rel": "api_integration",
+     "dir": "reverse"
+    },
+    {
+     "rel": "authentication",
+     "dir": "forward"
+    },
+    {
+     "rel": "data_access",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "forward"
+    },
+    {
+     "rel": "hosted_on",
+     "dir": "reverse"
+    },
+    {
+     "rel": "api_integration",
+     "dir": "forward"
+    },
+    {
+     "rel": "network_connection",
+     "dir": "forward"
+    }
+   ]
+  }
+ ],
+ "runs": {
+  "sc-student-device": {
+   "p_any_entry": 0.944,
+   "expected_compromised": 12.1875,
+   "expected_devices": 4511.322,
+   "p_critical": 0.4,
+   "expected_impact": 83.0025,
+   "max_impact": 748.0,
+   "impact_fraction": 0.11096590909090909,
+   "blast": {
+    "mean": 12.1875,
+    "std": 12.429615591401047,
+    "min": 0.0,
+    "median": 7.0,
+    "p95": 42.0,
+    "max": 58.0
+   },
+   "blast_given_entry": {
+    "mean": 12.910487288135593,
+    "std": 12.422809810027264,
+    "min": 1.0,
+    "median": 8.0,
+    "p95": 42.0,
+    "max": 58.0
+   },
+   "zones_reached": {
+    "mean": 3.7805,
+    "std": 2.8641438074929124,
+    "min": 0.0,
+    "median": 3.0,
+    "p95": 10.0,
+    "max": 11.0
+   },
+   "max_hop_depth": {
+    "mean": 3.513,
+    "std": 2.982420325842754,
+    "min": -1.0,
+    "median": 3.0,
+    "p95": 9.0,
+    "max": 17.0
+   },
+   "histogram": {
+    "0": 112,
+    "1": 111,
+    "2": 85,
+    "3": 85,
+    "4": 112,
+    "5": 134,
+    "6": 169,
+    "7": 197,
+    "8": 118,
+    "9": 104,
+    "10": 82,
+    "11": 58,
+    "12": 55,
+    "13": 31,
+    "14": 39,
+    "15": 37,
+    "16": 23,
+    "17": 17,
+    "18": 22,
+    "19": 17,
+    "20": 16,
+    "21": 14,
+    "22": 16,
+    "23": 23,
+    "24": 15,
+    "25": 10,
+    "26": 14,
+    "27": 15,
+    "28": 19,
+    "29": 19,
+    "30": 13,
+    "31": 12,
+    "32": 7,
+    "33": 6,
+    "34": 5,
+    "35": 11,
+    "36": 11,
+    "37": 13,
+    "38": 6,
+    "39": 12,
+    "40": 11,
+    "41": 21,
+    "42": 10,
+    "43": 11,
+    "44": 12,
+    "45": 9,
+    "46": 5,
+    "47": 8,
+    "48": 8,
+    "49": 7,
+    "50": 10,
+    "51": 7,
+    "52": 7,
+    "53": 2,
+    "54": 1,
+    "55": 1,
+    "56": 2,
+    "57": 1,
+    "58": 2
+   },
+   "top_nodes": [
+    {
+     "id": "stu-ep-byod",
+     "name": "Student BYOD (unpatched/legacy)",
+     "type": "endpoint_group",
+     "zone": "z-student",
+     "criticality": 2,
+     "p": 0.8785,
+     "lo": 0.8634511256636677,
+     "hi": 0.8920976163127441,
+     "risk": 1.757
+    },
+    {
+     "id": "stu-ep-laptops",
+     "name": "Student Laptops",
+     "type": "endpoint_group",
+     "zone": "z-student",
+     "criticality": 2,
+     "p": 0.7505,
+     "lo": 0.7310669147638458,
+     "hi": 0.7689726093182971,
+     "risk": 1.501
+    },
+    {
+     "id": "stu-ap-academic",
+     "name": "Academic Block Access Point Group",
+     "type": "network_device",
+     "zone": "z-student",
+     "criticality": 2,
+     "p": 0.699,
+     "lo": 0.6785310554043019,
+     "hi": 0.718705931790694,
+     "risk": 1.398
+    },
+    {
+     "id": "stu-ap-hostel",
+     "name": "Hostel Access Point Group",
+     "type": "network_device",
+     "zone": "z-student",
+     "criticality": 2,
+     "p": 0.6755,
+     "lo": 0.6546612313541912,
+     "hi": 0.6956658603680287,
+     "risk": 1.351
+    },
+    {
+     "id": "stu-ep-mobiles",
+     "name": "Student Mobile Devices",
+     "type": "endpoint_group",
+     "zone": "z-student",
+     "criticality": 1,
+     "p": 0.6435,
+     "lo": 0.6222516411646575,
+     "hi": 0.6641981460839952,
+     "risk": 0.6435
+    },
+    {
+     "id": "stu-wlc",
+     "name": "Wireless LAN Controller",
+     "type": "network_device",
+     "zone": "z-student",
+     "criticality": 4,
+     "p": 0.4945,
+     "lo": 0.472619415384223,
+     "hi": 0.5164016729093827,
+     "risk": 3.956
+    },
+    {
+     "id": "cld-email-suite",
+     "name": "Cloud Email & Collaboration Suite",
+     "type": "cloud_service",
+     "zone": "z-cloud",
+     "criticality": 4,
+     "p": 0.445,
+     "lo": 0.4233455876704987,
+     "hi": 0.46686529526555776,
+     "risk": 3.56
+    },
+    {
+     "id": "app-lms",
+     "name": "Learning Management System (LMS)",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.341,
+     "lo": 0.32054655427710144,
+     "hi": 0.36206308911986174,
+     "risk": 2.728
+    },
+    {
+     "id": "per-vpn-gateway",
+     "name": "Remote-Access VPN Gateway",
+     "type": "network_device",
+     "zone": "z-perimeter",
+     "criticality": 4,
+     "p": 0.322,
+     "lo": 0.3018802133435833,
+     "hi": 0.3428022805221993,
+     "risk": 2.576
+    },
+    {
+     "id": "app-student-portal",
+     "name": "Student Portal",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.29,
+     "lo": 0.2705305893510262,
+     "hi": 0.3102746000411892,
+     "risk": 2.32
+    }
+   ],
+   "top_paths": [
+    {
+     "p": 0.0415,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "stu-ep-laptops",
+      "per-vpn-gateway",
+      "svc-sso-idp"
+     ],
+     "hops": 2
+    },
+    {
+     "p": 0.0305,
+     "target": "db-student-records",
+     "nodes": [
+      "stu-ep-byod",
+      "app-student-portal",
+      "db-student-records"
+     ],
+     "hops": 2
+    },
+    {
+     "p": 0.0195,
+     "target": "db-student-records",
+     "nodes": [
+      "stu-ep-laptops",
+      "app-student-portal",
+      "db-student-records"
+     ],
+     "hops": 2
+    },
+    {
+     "p": 0.019,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "stu-ep-byod",
+      "app-lms",
+      "svc-sso-idp"
+     ],
+     "hops": 2
+    },
+    {
+     "p": 0.0185,
+     "target": "app-erp",
+     "nodes": [
+      "stu-ep-laptops",
+      "per-vpn-gateway",
+      "svc-sso-idp",
+      "app-erp"
+     ],
+     "hops": 3
+    }
+   ],
+   "zones": [
+    {
+     "zone": "z-student",
+     "name": "Student Network",
+     "nodes": 6,
+     "expected_compromised": 4.1415,
+     "probability_any_compromised": 0.944
+    },
+    {
+     "zone": "z-dmz",
+     "name": "DMZ / Public Application Layer",
+     "nodes": 9,
+     "expected_compromised": 1.8255,
+     "probability_any_compromised": 0.523
+    },
+    {
+     "zone": "z-cloud",
+     "name": "Cloud Services",
+     "nodes": 5,
+     "expected_compromised": 0.62,
+     "probability_any_compromised": 0.491
+    },
+    {
+     "zone": "z-services",
+     "name": "Core Services & Databases",
+     "nodes": 17,
+     "expected_compromised": 1.9655,
+     "probability_any_compromised": 0.445
+    },
+    {
+     "zone": "z-core",
+     "name": "Core Network",
+     "nodes": 6,
+     "expected_compromised": 0.776,
+     "probability_any_compromised": 0.3395
+    },
+    {
+     "zone": "z-perimeter",
+     "name": "Perimeter",
+     "nodes": 5,
+     "expected_compromised": 0.348,
+     "probability_any_compromised": 0.335
+    },
+    {
+     "zone": "z-apps",
+     "name": "Internal Application Tier",
+     "nodes": 4,
+     "expected_compromised": 0.64,
+     "probability_any_compromised": 0.2545
+    },
+    {
+     "zone": "z-labs",
+     "name": "Computer Labs",
+     "nodes": 8,
+     "expected_compromised": 0.7885,
+     "probability_any_compromised": 0.127
+    },
+    {
+     "zone": "z-admin",
+     "name": "Administration & Finance",
+     "nodes": 9,
+     "expected_compromised": 0.59,
+     "probability_any_compromised": 0.119
+    },
+    {
+     "zone": "z-faculty",
+     "name": "Faculty Network",
+     "nodes": 6,
+     "expected_compromised": 0.395,
+     "probability_any_compromised": 0.114
+    },
+    {
+     "zone": "z-vendor",
+     "name": "Third-Party Vendors & APIs",
+     "nodes": 10,
+     "expected_compromised": 0.0975,
+     "probability_any_compromised": 0.0885
+    },
+    {
+     "zone": "z-external",
+     "name": "External Internet",
+     "nodes": 3,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-guest",
+     "name": "Guest Network",
+     "nodes": 4,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-software",
+     "name": "Software Supply Chain",
+     "nodes": 15,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    }
+   ],
+   "availability": {
+    "expected_services_potentially_affected": 3.204,
+    "expected_essential_services_potentially_affected": 1.963,
+    "probability_any_essential_service_affected": 0.4865
+   },
+   "timing": {
+    "setup_seconds": 0.050461600068956614,
+    "trials_seconds": 0.20684969995636493,
+    "total_seconds": 0.25731130002532154,
+    "ms_per_trial": 0.10342484997818246,
+    "transitions": 374.0
+   }
+  },
+  "sc-faculty-credential": {
+   "p_any_entry": 0.776,
+   "expected_compromised": 8.4295,
+   "expected_devices": 501.66,
+   "p_critical": 0.402,
+   "expected_impact": 69.734,
+   "max_impact": 748.0,
+   "impact_fraction": 0.09322727272727271,
+   "blast": {
+    "mean": 8.4295,
+    "std": 9.617121697784635,
+    "min": 0.0,
+    "median": 4.0,
+    "p95": 28.0,
+    "max": 39.0
+   },
+   "blast_given_entry": {
+    "mean": 10.862757731958762,
+    "std": 9.630939973130788,
+    "min": 1.0,
+    "median": 6.0,
+    "p95": 29.0,
+    "max": 39.0
+   },
+   "zones_reached": {
+    "mean": 3.402,
+    "std": 2.9153723604369994,
+    "min": 0.0,
+    "median": 3.0,
+    "p95": 8.0,
+    "max": 9.0
+   },
+   "max_hop_depth": {
+    "mean": 1.8075,
+    "std": 2.25753045383667,
+    "min": -1.0,
+    "median": 1.0,
+    "p95": 6.0,
+    "max": 9.0
+   },
+   "histogram": {
+    "0": 448,
+    "1": 148,
+    "2": 216,
+    "3": 175,
+    "4": 104,
+    "5": 83,
+    "6": 65,
+    "7": 33,
+    "8": 25,
+    "9": 44,
+    "10": 23,
+    "11": 26,
+    "12": 25,
+    "13": 24,
+    "14": 34,
+    "15": 21,
+    "16": 25,
+    "17": 36,
+    "18": 29,
+    "19": 48,
+    "20": 31,
+    "21": 44,
+    "22": 42,
+    "23": 26,
+    "24": 39,
+    "25": 38,
+    "26": 21,
+    "27": 17,
+    "28": 26,
+    "29": 22,
+    "30": 15,
+    "31": 11,
+    "32": 12,
+    "33": 5,
+    "34": 6,
+    "35": 5,
+    "36": 2,
+    "37": 3,
+    "38": 1,
+    "39": 2
+   },
+   "top_nodes": [
+    {
+     "id": "fac-ep-laptops",
+     "name": "Faculty Laptops",
+     "type": "endpoint_group",
+     "zone": "z-faculty",
+     "criticality": 3,
+     "p": 0.5135,
+     "lo": 0.4915896341052006,
+     "hi": 0.5353586037195854,
+     "risk": 2.054
+    },
+    {
+     "id": "cld-email-suite",
+     "name": "Cloud Email & Collaboration Suite",
+     "type": "cloud_service",
+     "zone": "z-cloud",
+     "criticality": 4,
+     "p": 0.418,
+     "lo": 0.39656059709573477,
+     "hi": 0.43975381019074933,
+     "risk": 3.344
+    },
+    {
+     "id": "fac-fileshare",
+     "name": "Faculty File Share",
+     "type": "infrastructure_asset",
+     "zone": "z-faculty",
+     "criticality": 3,
+     "p": 0.369,
+     "lo": 0.34812194891671083,
+     "hi": 0.39038033589462356,
+     "risk": 1.476
+    },
+    {
+     "id": "app-lms",
+     "name": "Learning Management System (LMS)",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.3555,
+     "lo": 0.33481691263082997,
+     "hi": 0.37673713435571826,
+     "risk": 2.844
+    },
+    {
+     "id": "fac-ep-research",
+     "name": "Research Workstations",
+     "type": "endpoint_group",
+     "zone": "z-faculty",
+     "criticality": 3,
+     "p": 0.3455,
+     "lo": 0.3249730091539288,
+     "hi": 0.3666193801846296,
+     "risk": 1.382
+    },
+    {
+     "id": "fac-ep-desktops",
+     "name": "Faculty/Department Desktops",
+     "type": "endpoint_group",
+     "zone": "z-faculty",
+     "criticality": 3,
+     "p": 0.345,
+     "lo": 0.3244810789147785,
+     "hi": 0.3661132275413804,
+     "risk": 1.38
+    },
+    {
+     "id": "svc-sso-idp",
+     "name": "Single Sign-On Identity Provider",
+     "type": "infrastructure_asset",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.293,
+     "lo": 0.27346470064105305,
+     "hi": 0.3133289860455592,
+     "risk": 4.688
+    },
+    {
+     "id": "app-faculty-portal",
+     "name": "Faculty Portal",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.283,
+     "lo": 0.26368843693061683,
+     "hi": 0.3031435921080057,
+     "risk": 2.264
+    },
+    {
+     "id": "svc-ad",
+     "name": "Directory Service (Active Directory-style)",
+     "type": "infrastructure_asset",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.278,
+     "lo": 0.2588047613954774,
+     "hi": 0.29804643881915033,
+     "risk": 4.448
+    },
+    {
+     "id": "per-vpn-gateway",
+     "name": "Remote-Access VPN Gateway",
+     "type": "network_device",
+     "zone": "z-perimeter",
+     "criticality": 4,
+     "p": 0.2635,
+     "lo": 0.24465945446356338,
+     "hi": 0.28324734216147923,
+     "risk": 2.108
+    }
+   ],
+   "top_paths": [
+    {
+     "p": 0.1005,
+     "target": "svc-ad",
+     "nodes": [
+      "fac-ep-laptops",
+      "svc-ad"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.0685,
+     "target": "svc-ad",
+     "nodes": [
+      "fac-ep-desktops",
+      "svc-ad"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.0435,
+     "target": "svc-ad",
+     "nodes": [
+      "fac-ep-hod",
+      "svc-ad"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.0435,
+     "target": "svc-ad",
+     "nodes": [
+      "fac-ep-research",
+      "svc-ad"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.0395,
+     "target": "db-student-records",
+     "nodes": [
+      "fac-ep-laptops",
+      "app-faculty-portal",
+      "db-student-records"
+     ],
+     "hops": 2
+    }
+   ],
+   "zones": [
+    {
+     "zone": "z-faculty",
+     "name": "Faculty Network",
+     "nodes": 6,
+     "expected_compromised": 1.807,
+     "probability_any_compromised": 0.776
+    },
+    {
+     "zone": "z-dmz",
+     "name": "DMZ / Public Application Layer",
+     "nodes": 9,
+     "expected_compromised": 1.1445,
+     "probability_any_compromised": 0.5045
+    },
+    {
+     "zone": "z-cloud",
+     "name": "Cloud Services",
+     "nodes": 5,
+     "expected_compromised": 0.663,
+     "probability_any_compromised": 0.4835
+    },
+    {
+     "zone": "z-services",
+     "name": "Core Services & Databases",
+     "nodes": 17,
+     "expected_compromised": 1.746,
+     "probability_any_compromised": 0.449
+    },
+    {
+     "zone": "z-apps",
+     "name": "Internal Application Tier",
+     "nodes": 4,
+     "expected_compromised": 0.6725,
+     "probability_any_compromised": 0.3195
+    },
+    {
+     "zone": "z-perimeter",
+     "name": "Perimeter",
+     "nodes": 5,
+     "expected_compromised": 0.264,
+     "probability_any_compromised": 0.2635
+    },
+    {
+     "zone": "z-labs",
+     "name": "Computer Labs",
+     "nodes": 8,
+     "expected_compromised": 1.2155,
+     "probability_any_compromised": 0.2635
+    },
+    {
+     "zone": "z-admin",
+     "name": "Administration & Finance",
+     "nodes": 9,
+     "expected_compromised": 0.827,
+     "probability_any_compromised": 0.26
+    },
+    {
+     "zone": "z-vendor",
+     "name": "Third-Party Vendors & APIs",
+     "nodes": 10,
+     "expected_compromised": 0.0835,
+     "probability_any_compromised": 0.076
+    },
+    {
+     "zone": "z-core",
+     "name": "Core Network",
+     "nodes": 6,
+     "expected_compromised": 0.0045,
+     "probability_any_compromised": 0.0045
+    },
+    {
+     "zone": "z-student",
+     "name": "Student Network",
+     "nodes": 6,
+     "expected_compromised": 0.002,
+     "probability_any_compromised": 0.002
+    },
+    {
+     "zone": "z-external",
+     "name": "External Internet",
+     "nodes": 3,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-guest",
+     "name": "Guest Network",
+     "nodes": 4,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-software",
+     "name": "Software Supply Chain",
+     "nodes": 15,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    }
+   ],
+   "availability": {
+    "expected_services_potentially_affected": 3.2125,
+    "expected_essential_services_potentially_affected": 2.1065,
+    "probability_any_essential_service_affected": 0.4965
+   },
+   "timing": {
+    "setup_seconds": 0.018884100019931793,
+    "trials_seconds": 0.13229310000315309,
+    "total_seconds": 0.15117720002308488,
+    "ms_per_trial": 0.06614655000157654,
+    "transitions": 220.0
+   }
+  },
+  "sc-dependency-compromise": {
+   "p_any_entry": 0.9175,
+   "expected_compromised": 11.9075,
+   "expected_devices": 202.0445,
+   "p_critical": 0.581,
+   "expected_impact": 101.366,
+   "max_impact": 748.0,
+   "impact_fraction": 0.13551604278074866,
+   "blast": {
+    "mean": 11.9075,
+    "std": 13.021940859564676,
+    "min": 0.0,
+    "median": 6.0,
+    "p95": 40.0,
+    "max": 55.0
+   },
+   "blast_given_entry": {
+    "mean": 12.978201634877385,
+    "std": 13.07374030621003,
+    "min": 1.0,
+    "median": 7.0,
+    "p95": 41.0,
+    "max": 55.0
+   },
+   "zones_reached": {
+    "mean": 3.9225,
+    "std": 3.1123132474093933,
+    "min": 0.0,
+    "median": 3.0,
+    "p95": 10.0,
+    "max": 12.0
+   },
+   "max_hop_depth": {
+    "mean": 2.852,
+    "std": 3.054356888119003,
+    "min": -1.0,
+    "median": 2.0,
+    "p95": 9.0,
+    "max": 16.0
+   },
+   "histogram": {
+    "0": 165,
+    "1": 202,
+    "2": 199,
+    "3": 164,
+    "4": 163,
+    "5": 91,
+    "6": 65,
+    "7": 58,
+    "8": 41,
+    "9": 60,
+    "10": 29,
+    "11": 47,
+    "12": 44,
+    "13": 28,
+    "14": 29,
+    "15": 33,
+    "16": 15,
+    "17": 21,
+    "18": 18,
+    "19": 28,
+    "20": 24,
+    "21": 27,
+    "22": 24,
+    "23": 31,
+    "24": 16,
+    "25": 38,
+    "26": 34,
+    "27": 20,
+    "28": 13,
+    "29": 16,
+    "30": 12,
+    "31": 14,
+    "32": 17,
+    "33": 12,
+    "34": 15,
+    "35": 13,
+    "36": 13,
+    "37": 17,
+    "38": 22,
+    "39": 16,
+    "40": 12,
+    "41": 9,
+    "42": 16,
+    "43": 8,
+    "44": 6,
+    "45": 12,
+    "46": 12,
+    "47": 8,
+    "48": 4,
+    "49": 4,
+    "50": 3,
+    "51": 3,
+    "52": 2,
+    "53": 2,
+    "54": 4,
+    "55": 1
+   },
+   "top_nodes": [
+    {
+     "id": "pkg-log4j-core",
+     "name": "log4j-core 2.14.1",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 3,
+     "p": 0.4485,
+     "lo": 0.42682249513016335,
+     "hi": 0.4703749679826895,
+     "risk": 1.794
+    },
+    {
+     "id": "pkg-moodle-plugin-quiz",
+     "name": "moodle-plugin-quiz 3.1.0",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 3,
+     "p": 0.4295,
+     "lo": 0.40796099905097477,
+     "hi": 0.4513093145306975,
+     "risk": 1.718
+    },
+    {
+     "id": "app-finance",
+     "name": "Finance & Accounting Application",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.4,
+     "lo": 0.37874072163087436,
+     "hi": 0.42164270188922826,
+     "risk": 6.4
+    },
+    {
+     "id": "svc-sso-idp",
+     "name": "Single Sign-On Identity Provider",
+     "type": "infrastructure_asset",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.3975,
+     "lo": 0.3762681052349805,
+     "hi": 0.4191249038731247,
+     "risk": 6.36
+    },
+    {
+     "id": "app-erp",
+     "name": "College ERP",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.358,
+     "lo": 0.33727945216985666,
+     "hi": 0.379265009228689,
+     "risk": 5.728
+    },
+    {
+     "id": "pkg-commons-text",
+     "name": "commons-text 1.8",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 3,
+     "p": 0.346,
+     "lo": 0.3254649647854242,
+     "hi": 0.36712550743553374,
+     "risk": 1.384
+    },
+    {
+     "id": "app-lms",
+     "name": "Learning Management System (LMS)",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.3295,
+     "lo": 0.30924398354291344,
+     "hi": 0.35040975355886145,
+     "risk": 2.636
+    },
+    {
+     "id": "pkg-lodash",
+     "name": "lodash 4.17.15",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 3,
+     "p": 0.3225,
+     "lo": 0.30237094520180985,
+     "hi": 0.3433096315463723,
+     "risk": 1.29
+    },
+    {
+     "id": "db-student-records",
+     "name": "Student Records Database",
+     "type": "database",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.3175,
+     "lo": 0.2974648349914294,
+     "hi": 0.33823491293275787,
+     "risk": 5.08
+    },
+    {
+     "id": "app-exam-mgmt",
+     "name": "Examination Management System",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.301,
+     "lo": 0.281294068209306,
+     "hi": 0.3214689445956981,
+     "risk": 4.816
+    }
+   ],
+   "top_paths": [
+    {
+     "p": 0.133,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "pkg-log4j-core",
+      "svc-sso-idp"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.13,
+     "target": "app-erp",
+     "nodes": [
+      "pkg-log4j-core",
+      "app-erp"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.107,
+     "target": "app-finance",
+     "nodes": [
+      "pkg-commons-text",
+      "app-finance"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.1035,
+     "target": "app-finance",
+     "nodes": [
+      "pkg-log4j-core",
+      "app-finance"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.0655,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "pkg-openssl",
+      "svc-sso-idp"
+     ],
+     "hops": 1
+    }
+   ],
+   "zones": [
+    {
+     "zone": "z-software",
+     "name": "Software Supply Chain",
+     "nodes": 15,
+     "expected_compromised": 2.424,
+     "probability_any_compromised": 0.9175
+    },
+    {
+     "zone": "z-apps",
+     "name": "Internal Application Tier",
+     "nodes": 4,
+     "expected_compromised": 1.208,
+     "probability_any_compromised": 0.5455
+    },
+    {
+     "zone": "z-services",
+     "name": "Core Services & Databases",
+     "nodes": 17,
+     "expected_compromised": 2.6165,
+     "probability_any_compromised": 0.532
+    },
+    {
+     "zone": "z-dmz",
+     "name": "DMZ / Public Application Layer",
+     "nodes": 9,
+     "expected_compromised": 2.0225,
+     "probability_any_compromised": 0.515
+    },
+    {
+     "zone": "z-cloud",
+     "name": "Cloud Services",
+     "nodes": 5,
+     "expected_compromised": 0.438,
+     "probability_any_compromised": 0.3145
+    },
+    {
+     "zone": "z-core",
+     "name": "Core Network",
+     "nodes": 6,
+     "expected_compromised": 0.5755,
+     "probability_any_compromised": 0.308
+    },
+    {
+     "zone": "z-perimeter",
+     "name": "Perimeter",
+     "nodes": 5,
+     "expected_compromised": 0.201,
+     "probability_any_compromised": 0.1815
+    },
+    {
+     "zone": "z-labs",
+     "name": "Computer Labs",
+     "nodes": 8,
+     "expected_compromised": 0.9585,
+     "probability_any_compromised": 0.1515
+    },
+    {
+     "zone": "z-admin",
+     "name": "Administration & Finance",
+     "nodes": 9,
+     "expected_compromised": 0.734,
+     "probability_any_compromised": 0.1505
+    },
+    {
+     "zone": "z-faculty",
+     "name": "Faculty Network",
+     "nodes": 6,
+     "expected_compromised": 0.51,
+     "probability_any_compromised": 0.1485
+    },
+    {
+     "zone": "z-vendor",
+     "name": "Third-Party Vendors & APIs",
+     "nodes": 10,
+     "expected_compromised": 0.164,
+     "probability_any_compromised": 0.142
+    },
+    {
+     "zone": "z-student",
+     "name": "Student Network",
+     "nodes": 6,
+     "expected_compromised": 0.0555,
+     "probability_any_compromised": 0.016
+    },
+    {
+     "zone": "z-external",
+     "name": "External Internet",
+     "nodes": 3,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-guest",
+     "name": "Guest Network",
+     "nodes": 4,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    }
+   ],
+   "availability": {
+    "expected_services_potentially_affected": 4.544,
+    "expected_essential_services_potentially_affected": 2.815,
+    "probability_any_essential_service_affected": 0.62
+   },
+   "timing": {
+    "setup_seconds": 0.023028699913993478,
+    "trials_seconds": 0.1856994000263512,
+    "total_seconds": 0.2087280999403447,
+    "ms_per_trial": 0.0928497000131756,
+    "transitions": 410.0
+   }
+  },
+  "sc-vendor-compromise": {
+   "p_any_entry": 0.872,
+   "expected_compromised": 14.074,
+   "expected_devices": 283.4465,
+   "p_critical": 0.6705,
+   "expected_impact": 123.8785,
+   "max_impact": 748.0,
+   "impact_fraction": 0.1656129679144385,
+   "blast": {
+    "mean": 14.074,
+    "std": 15.948872185831824,
+    "min": 0.0,
+    "median": 5.0,
+    "p95": 47.0,
+    "max": 62.0
+   },
+   "blast_given_entry": {
+    "mean": 16.139908256880734,
+    "std": 16.073616880609375,
+    "min": 1.0,
+    "median": 9.0,
+    "p95": 47.0,
+    "max": 62.0
+   },
+   "zones_reached": {
+    "mean": 4.1055,
+    "std": 3.4837292877030497,
+    "min": 0.0,
+    "median": 3.0,
+    "p95": 10.0,
+    "max": 12.0
+   },
+   "max_hop_depth": {
+    "mean": 2.918,
+    "std": 3.287137964856358,
+    "min": -1.0,
+    "median": 2.0,
+    "p95": 9.0,
+    "max": 16.0
+   },
+   "histogram": {
+    "0": 256,
+    "1": 275,
+    "2": 168,
+    "3": 141,
+    "4": 100,
+    "5": 66,
+    "6": 51,
+    "7": 33,
+    "8": 34,
+    "9": 34,
+    "10": 26,
+    "11": 26,
+    "12": 13,
+    "13": 15,
+    "14": 19,
+    "15": 24,
+    "16": 21,
+    "17": 17,
+    "18": 20,
+    "19": 29,
+    "20": 16,
+    "21": 23,
+    "22": 32,
+    "23": 23,
+    "24": 26,
+    "25": 27,
+    "26": 18,
+    "27": 24,
+    "28": 21,
+    "29": 25,
+    "30": 17,
+    "31": 14,
+    "32": 12,
+    "33": 13,
+    "34": 17,
+    "35": 24,
+    "36": 14,
+    "37": 19,
+    "38": 30,
+    "39": 14,
+    "40": 15,
+    "41": 23,
+    "42": 20,
+    "43": 15,
+    "44": 16,
+    "45": 16,
+    "46": 11,
+    "47": 24,
+    "48": 15,
+    "49": 17,
+    "50": 5,
+    "51": 8,
+    "52": 8,
+    "53": 9,
+    "54": 5,
+    "55": 6,
+    "56": 2,
+    "57": 3,
+    "60": 2,
+    "61": 1,
+    "62": 2
+   },
+   "top_nodes": [
+    {
+     "id": "app-erp",
+     "name": "College ERP",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.441,
+     "lo": 0.41937331445597414,
+     "hi": 0.4628529054208864,
+     "risk": 7.056
+    },
+    {
+     "id": "svc-sso-idp",
+     "name": "Single Sign-On Identity Provider",
+     "type": "infrastructure_asset",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.384,
+     "lo": 0.3629260920423181,
+     "hi": 0.4055186792410009,
+     "risk": 6.144
+    },
+    {
+     "id": "api-erp-vendor-sync",
+     "name": "ERP Vendor Sync / Licensing API",
+     "type": "api",
+     "zone": "z-vendor",
+     "criticality": 3,
+     "p": 0.3535,
+     "lo": 0.3328473290252137,
+     "hi": 0.37471438643173655,
+     "risk": 1.414
+    },
+    {
+     "id": "db-student-records",
+     "name": "Student Records Database",
+     "type": "database",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.3495,
+     "lo": 0.32890936303162704,
+     "hi": 0.3706676893661273,
+     "risk": 5.592
+    },
+    {
+     "id": "app-finance",
+     "name": "Finance & Accounting Application",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.333,
+     "lo": 0.3126824405260388,
+     "hi": 0.35395787675253254,
+     "risk": 5.328
+    },
+    {
+     "id": "core-sw-b",
+     "name": "Core Switch B (server side)",
+     "type": "network_device",
+     "zone": "z-core",
+     "criticality": 5,
+     "p": 0.319,
+     "lo": 0.2989363854034665,
+     "hi": 0.3397576111679192,
+     "risk": 5.104
+    },
+    {
+     "id": "per-vpn-gateway",
+     "name": "Remote-Access VPN Gateway",
+     "type": "network_device",
+     "zone": "z-perimeter",
+     "criticality": 4,
+     "p": 0.3145,
+     "lo": 0.29452246585602654,
+     "hi": 0.33518878477376374,
+     "risk": 2.516
+    },
+    {
+     "id": "ven-managed-it",
+     "name": "Managed IT / Network Support Vendor",
+     "type": "vendor",
+     "zone": "z-vendor",
+     "criticality": 4,
+     "p": 0.3005,
+     "lo": 0.28080451885630836,
+     "hi": 0.3209604110662963,
+     "risk": 2.404
+    },
+    {
+     "id": "ven-library-saas",
+     "name": "Library Software Vendor",
+     "type": "vendor",
+     "zone": "z-vendor",
+     "criticality": 2,
+     "p": 0.298,
+     "lo": 0.2783571977921895,
+     "hi": 0.31841731771841775,
+     "risk": 0.596
+    },
+    {
+     "id": "app-exam-mgmt",
+     "name": "Examination Management System",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.2915,
+     "lo": 0.27199751412140355,
+     "hi": 0.31180192391801026,
+     "risk": 4.664
+    }
+   ],
+   "top_paths": [
+    {
+     "p": 0.137,
+     "target": "api-payment-gateway",
+     "nodes": [
+      "api-payment-gateway"
+     ],
+     "hops": 0
+    },
+    {
+     "p": 0.124,
+     "target": "svc-vm-cluster",
+     "nodes": [
+      "ven-managed-it",
+      "svc-vm-cluster"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.1225,
+     "target": "app-erp",
+     "nodes": [
+      "ven-erp",
+      "app-erp"
+     ],
+     "hops": 1
+    },
+    {
+     "p": 0.1005,
+     "target": "app-exam-mgmt",
+     "nodes": [
+      "ven-managed-it",
+      "svc-vm-cluster",
+      "app-exam-mgmt"
+     ],
+     "hops": 2
+    },
+    {
+     "p": 0.097,
+     "target": "app-finance",
+     "nodes": [
+      "ven-managed-it",
+      "svc-vm-cluster",
+      "app-finance"
+     ],
+     "hops": 2
+    }
+   ],
+   "zones": [
+    {
+     "zone": "z-vendor",
+     "name": "Third-Party Vendors & APIs",
+     "nodes": 10,
+     "expected_compromised": 2.2215,
+     "probability_any_compromised": 0.872
+    },
+    {
+     "zone": "z-services",
+     "name": "Core Services & Databases",
+     "nodes": 17,
+     "expected_compromised": 3.0385,
+     "probability_any_compromised": 0.524
+    },
+    {
+     "zone": "z-apps",
+     "name": "Internal Application Tier",
+     "nodes": 4,
+     "expected_compromised": 1.273,
+     "probability_any_compromised": 0.51
+    },
+    {
+     "zone": "z-dmz",
+     "name": "DMZ / Public Application Layer",
+     "nodes": 9,
+     "expected_compromised": 2.1855,
+     "probability_any_compromised": 0.441
+    },
+    {
+     "zone": "z-core",
+     "name": "Core Network",
+     "nodes": 6,
+     "expected_compromised": 0.809,
+     "probability_any_compromised": 0.374
+    },
+    {
+     "zone": "z-perimeter",
+     "name": "Perimeter",
+     "nodes": 5,
+     "expected_compromised": 0.354,
+     "probability_any_compromised": 0.329
+    },
+    {
+     "zone": "z-cloud",
+     "name": "Cloud Services",
+     "nodes": 5,
+     "expected_compromised": 0.439,
+     "probability_any_compromised": 0.3065
+    },
+    {
+     "zone": "z-admin",
+     "name": "Administration & Finance",
+     "nodes": 9,
+     "expected_compromised": 1.1005,
+     "probability_any_compromised": 0.227
+    },
+    {
+     "zone": "z-labs",
+     "name": "Computer Labs",
+     "nodes": 8,
+     "expected_compromised": 1.275,
+     "probability_any_compromised": 0.2065
+    },
+    {
+     "zone": "z-faculty",
+     "name": "Faculty Network",
+     "nodes": 6,
+     "expected_compromised": 0.656,
+     "probability_any_compromised": 0.1875
+    },
+    {
+     "zone": "z-software",
+     "name": "Software Supply Chain",
+     "nodes": 15,
+     "expected_compromised": 0.627,
+     "probability_any_compromised": 0.1
+    },
+    {
+     "zone": "z-student",
+     "name": "Student Network",
+     "nodes": 6,
+     "expected_compromised": 0.095,
+     "probability_any_compromised": 0.028
+    },
+    {
+     "zone": "z-external",
+     "name": "External Internet",
+     "nodes": 3,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-guest",
+     "name": "Guest Network",
+     "nodes": 4,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    }
+   ],
+   "availability": {
+    "expected_services_potentially_affected": 4.686,
+    "expected_essential_services_potentially_affected": 2.813,
+    "probability_any_essential_service_affected": 0.67
+   },
+   "timing": {
+    "setup_seconds": 0.03247580002062023,
+    "trials_seconds": 0.21918859996367246,
+    "total_seconds": 0.2516643999842927,
+    "ms_per_trial": 0.10959429998183623,
+    "transitions": 446.0
+   }
+  }
+ },
+ "mitigation": {
+  "sc-student-device": {
+   "strategies": [
+    {
+     "strategy": "no_mitigation",
+     "expected_compromised_components": 17.2285,
+     "probability_reach_critical_asset": 0.524,
+     "expected_impact_score": 127.312,
+     "expected_impact_fraction": 0.17020320855614973,
+     "blast_radius_mean": 17.2285,
+     "blast_radius_p95": 51.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.0,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 0,
+      "trials_equal": 2000,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "baseline_controls",
+     "expected_compromised_components": 12.1875,
+     "probability_reach_critical_asset": 0.4,
+     "expected_impact_score": 83.0025,
+     "expected_impact_fraction": 0.11096590909090909,
+     "blast_radius_mean": 12.1875,
+     "blast_radius_p95": 42.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.34803867663692345,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1094,
+      "trials_equal": 906,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "candidate_preventive",
+     "expected_compromised_components": 4.838,
+     "probability_reach_critical_asset": 0.0465,
+     "expected_impact_score": 15.9205,
+     "expected_impact_fraction": 0.02128409090909091,
+     "blast_radius_mean": 4.838,
+     "blast_radius_p95": 9.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 35.0,
+     "ops": 0.7491107707337997,
+     "rrr": 0.8749489443257509,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1583,
+      "trials_equal": 417,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "reactive_containment",
+     "expected_compromised_components": 8.569,
+     "probability_reach_critical_asset": 0.3735,
+     "expected_impact_score": 51.4405,
+     "expected_impact_fraction": 0.06877072192513368,
+     "blast_radius_mean": 8.569,
+     "blast_radius_p95": 21.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 7.656779661016949,
+     "probability_detected": 0.944,
+     "cost": 9.0,
+     "ops": 0.507925,
+     "rrr": 0.5959493213522684,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1177,
+      "trials_equal": 823,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    },
+    {
+     "strategy": "combined",
+     "expected_compromised_components": 4.7875,
+     "probability_reach_critical_asset": 0.0425,
+     "expected_impact_score": 15.4545,
+     "expected_impact_fraction": 0.02066109625668449,
+     "blast_radius_mean": 4.7875,
+     "blast_radius_p95": 9.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 4.885593220338983,
+     "probability_detected": 0.944,
+     "cost": 44.0,
+     "ops": 0.8765436825088345,
+     "rrr": 0.8786092434334548,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1583,
+      "trials_equal": 417,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    }
+   ],
+   "ranking": [
+    {
+     "rank": 1,
+     "strategy": "combined",
+     "residual_expected_impact": 15.4545,
+     "relative_risk_reduction_vs_no_mitigation": 0.8786092434334548,
+     "implementation_cost_units": 44.0,
+     "operational_impact_index": 0.8765436825088345,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 2,
+     "strategy": "candidate_preventive",
+     "residual_expected_impact": 15.9205,
+     "relative_risk_reduction_vs_no_mitigation": 0.8749489443257509,
+     "implementation_cost_units": 35.0,
+     "operational_impact_index": 0.7491107707337997,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 3,
+     "strategy": "reactive_containment",
+     "residual_expected_impact": 51.4405,
+     "relative_risk_reduction_vs_no_mitigation": 0.5959493213522684,
+     "implementation_cost_units": 9.0,
+     "operational_impact_index": 0.507925,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 4,
+     "strategy": "baseline_controls",
+     "residual_expected_impact": 83.0025,
+     "relative_risk_reduction_vs_no_mitigation": 0.34803867663692345,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 5,
+     "strategy": "no_mitigation",
+     "residual_expected_impact": 127.312,
+     "relative_risk_reduction_vs_no_mitigation": 0.0,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": false
+    }
+   ],
+   "inadmissible": []
+  },
+  "sc-faculty-credential": {
+   "strategies": [
+    {
+     "strategy": "no_mitigation",
+     "expected_compromised_components": 10.528,
+     "probability_reach_critical_asset": 0.45,
+     "expected_impact_score": 88.564,
+     "expected_impact_fraction": 0.11840106951871657,
+     "blast_radius_mean": 10.528,
+     "blast_radius_p95": 33.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.0,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 0,
+      "trials_equal": 2000,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "baseline_controls",
+     "expected_compromised_components": 8.4295,
+     "probability_reach_critical_asset": 0.402,
+     "expected_impact_score": 69.734,
+     "expected_impact_fraction": 0.09322727272727271,
+     "blast_radius_mean": 8.4295,
+     "blast_radius_p95": 28.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.21261460638634208,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 902,
+      "trials_equal": 1098,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "candidate_preventive",
+     "expected_compromised_components": 2.663,
+     "probability_reach_critical_asset": 0.08,
+     "expected_impact_score": 15.64,
+     "expected_impact_fraction": 0.02090909090909091,
+     "blast_radius_mean": 2.663,
+     "blast_radius_p95": 7.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 35.0,
+     "ops": 0.7491107707337997,
+     "rrr": 0.8234045436068831,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1167,
+      "trials_equal": 833,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "reactive_containment",
+     "expected_compromised_components": 7.6815,
+     "probability_reach_critical_asset": 0.402,
+     "expected_impact_score": 62.769,
+     "expected_impact_fraction": 0.08391577540106952,
+     "blast_radius_mean": 7.6815,
+     "blast_radius_p95": 25.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 8.827319587628866,
+     "probability_detected": 0.776,
+     "cost": 9.0,
+     "ops": 0.507925,
+     "rrr": 0.2912582990831489,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 939,
+      "trials_equal": 1061,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    },
+    {
+     "strategy": "combined",
+     "expected_compromised_components": 2.661,
+     "probability_reach_critical_asset": 0.08,
+     "expected_impact_score": 15.624,
+     "expected_impact_fraction": 0.02088770053475936,
+     "blast_radius_mean": 2.661,
+     "blast_radius_p95": 7.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 3.4123711340206184,
+     "probability_detected": 0.776,
+     "cost": 44.0,
+     "ops": 0.8765436825088345,
+     "rrr": 0.8235852039203289,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1167,
+      "trials_equal": 833,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    }
+   ],
+   "ranking": [
+    {
+     "rank": 1,
+     "strategy": "combined",
+     "residual_expected_impact": 15.624,
+     "relative_risk_reduction_vs_no_mitigation": 0.8235852039203289,
+     "implementation_cost_units": 44.0,
+     "operational_impact_index": 0.8765436825088345,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 2,
+     "strategy": "candidate_preventive",
+     "residual_expected_impact": 15.64,
+     "relative_risk_reduction_vs_no_mitigation": 0.8234045436068831,
+     "implementation_cost_units": 35.0,
+     "operational_impact_index": 0.7491107707337997,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 3,
+     "strategy": "reactive_containment",
+     "residual_expected_impact": 62.769,
+     "relative_risk_reduction_vs_no_mitigation": 0.2912582990831489,
+     "implementation_cost_units": 9.0,
+     "operational_impact_index": 0.507925,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 4,
+     "strategy": "baseline_controls",
+     "residual_expected_impact": 69.734,
+     "relative_risk_reduction_vs_no_mitigation": 0.21261460638634208,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 5,
+     "strategy": "no_mitigation",
+     "residual_expected_impact": 88.564,
+     "relative_risk_reduction_vs_no_mitigation": 0.0,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": false
+    }
+   ],
+   "inadmissible": []
+  },
+  "sc-dependency-compromise": {
+   "strategies": [
+    {
+     "strategy": "no_mitigation",
+     "expected_compromised_components": 15.877,
+     "probability_reach_critical_asset": 0.6295,
+     "expected_impact_score": 134.6585,
+     "expected_impact_fraction": 0.18002473262032087,
+     "blast_radius_mean": 15.877,
+     "blast_radius_p95": 49.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.0,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 0,
+      "trials_equal": 2000,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "baseline_controls",
+     "expected_compromised_components": 11.9075,
+     "probability_reach_critical_asset": 0.581,
+     "expected_impact_score": 101.366,
+     "expected_impact_fraction": 0.13551604278074866,
+     "blast_radius_mean": 11.9075,
+     "blast_radius_p95": 40.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.24723652795775983,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1004,
+      "trials_equal": 996,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "candidate_preventive",
+     "expected_compromised_components": 0.596,
+     "probability_reach_critical_asset": 0.0435,
+     "expected_impact_score": 3.935,
+     "expected_impact_fraction": 0.005260695187165775,
+     "blast_radius_mean": 0.596,
+     "blast_radius_p95": 3.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 35.0,
+     "ops": 0.7491107707337997,
+     "rrr": 0.9707779308398653,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1806,
+      "trials_equal": 194,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "reactive_containment",
+     "expected_compromised_components": 8.82,
+     "probability_reach_critical_asset": 0.579,
+     "expected_impact_score": 76.4785,
+     "expected_impact_fraction": 0.10224398395721924,
+     "blast_radius_mean": 8.82,
+     "blast_radius_p95": 26.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 7.873024523160763,
+     "probability_detected": 0.9175,
+     "cost": 9.0,
+     "ops": 0.507925,
+     "rrr": 0.4320559043803399,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1066,
+      "trials_equal": 934,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    },
+    {
+     "strategy": "combined",
+     "expected_compromised_components": 0.581,
+     "probability_reach_critical_asset": 0.0425,
+     "expected_impact_score": 3.757,
+     "expected_impact_fraction": 0.0050227272727272725,
+     "blast_radius_mean": 0.581,
+     "blast_radius_p95": 3.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 2.365546218487395,
+     "probability_detected": 0.238,
+     "cost": 44.0,
+     "ops": 0.8765436825088345,
+     "rrr": 0.972099793180527,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1806,
+      "trials_equal": 194,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    }
+   ],
+   "ranking": [
+    {
+     "rank": 1,
+     "strategy": "combined",
+     "residual_expected_impact": 3.757,
+     "relative_risk_reduction_vs_no_mitigation": 0.972099793180527,
+     "implementation_cost_units": 44.0,
+     "operational_impact_index": 0.8765436825088345,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 2,
+     "strategy": "candidate_preventive",
+     "residual_expected_impact": 3.935,
+     "relative_risk_reduction_vs_no_mitigation": 0.9707779308398653,
+     "implementation_cost_units": 35.0,
+     "operational_impact_index": 0.7491107707337997,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 3,
+     "strategy": "reactive_containment",
+     "residual_expected_impact": 76.4785,
+     "relative_risk_reduction_vs_no_mitigation": 0.4320559043803399,
+     "implementation_cost_units": 9.0,
+     "operational_impact_index": 0.507925,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 4,
+     "strategy": "baseline_controls",
+     "residual_expected_impact": 101.366,
+     "relative_risk_reduction_vs_no_mitigation": 0.24723652795775983,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 5,
+     "strategy": "no_mitigation",
+     "residual_expected_impact": 134.6585,
+     "relative_risk_reduction_vs_no_mitigation": 0.0,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": false
+    }
+   ],
+   "inadmissible": []
+  },
+  "sc-vendor-compromise": {
+   "strategies": [
+    {
+     "strategy": "no_mitigation",
+     "expected_compromised_components": 18.5665,
+     "probability_reach_critical_asset": 0.6985,
+     "expected_impact_score": 162.1465,
+     "expected_impact_fraction": 0.21677339572192514,
+     "blast_radius_mean": 18.5665,
+     "blast_radius_p95": 53.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.0,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 0,
+      "trials_equal": 2000,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "baseline_controls",
+     "expected_compromised_components": 14.074,
+     "probability_reach_critical_asset": 0.6705,
+     "expected_impact_score": 123.8785,
+     "expected_impact_fraction": 0.1656129679144385,
+     "blast_radius_mean": 14.074,
+     "blast_radius_p95": 47.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 0.0,
+     "ops": 0.0,
+     "rrr": 0.23600879451607035,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1009,
+      "trials_equal": 991,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "candidate_preventive",
+     "expected_compromised_components": 3.2,
+     "probability_reach_critical_asset": 0.431,
+     "expected_impact_score": 24.495,
+     "expected_impact_fraction": 0.032747326203208554,
+     "blast_radius_mean": 3.2,
+     "blast_radius_p95": 12.0,
+     "detection_step_mean": null,
+     "containment_effective_step_mean": null,
+     "components_compromised_before_containment_mean": null,
+     "probability_detected": null,
+     "cost": 35.0,
+     "ops": 0.7491107707337997,
+     "rrr": 0.8489329094368364,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1377,
+      "trials_equal": 623,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": []
+    },
+    {
+     "strategy": "reactive_containment",
+     "expected_compromised_components": 10.139,
+     "probability_reach_critical_asset": 0.6695,
+     "expected_impact_score": 92.593,
+     "expected_impact_fraction": 0.12378743315508021,
+     "blast_radius_mean": 10.139,
+     "blast_radius_p95": 32.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 9.615252293577981,
+     "probability_detected": 0.872,
+     "cost": 9.0,
+     "ops": 0.507925,
+     "rrr": 0.42895467987283104,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1076,
+      "trials_equal": 924,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    },
+    {
+     "strategy": "combined",
+     "expected_compromised_components": 3.1335,
+     "probability_reach_critical_asset": 0.4285,
+     "expected_impact_score": 23.856,
+     "expected_impact_fraction": 0.03189304812834225,
+     "blast_radius_mean": 3.1335,
+     "blast_radius_p95": 12.0,
+     "detection_step_mean": 2.0,
+     "containment_effective_step_mean": 4.0,
+     "components_compromised_before_containment_mean": 3.4174311926605503,
+     "probability_detected": 0.872,
+     "cost": 44.0,
+     "ops": 0.8765436825088345,
+     "rrr": 0.8528737900602233,
+     "rules": "10/10",
+     "paired_vs_none": {
+      "trials_smaller_blast": 1377,
+      "trials_equal": 623,
+      "trials_larger_blast": 0
+     },
+     "preventive_added": [
+      "ctl-acl-dmz-to-core",
+      "ctl-api-auth",
+      "ctl-least-priv-admin",
+      "ctl-least-priv-db",
+      "ctl-mfa-privileged",
+      "ctl-mfa-sso",
+      "ctl-mfa-vpn",
+      "ctl-patch-all-deps",
+      "ctl-patch-critical-deps",
+      "ctl-patch-edge",
+      "ctl-seg-admin-finance",
+      "ctl-seg-services-db",
+      "ctl-seg-student-labs",
+      "ctl-vendor-restriction"
+     ],
+     "reactive_actions": [
+      "application_isolation",
+      "ctl-comm-block-api",
+      "ctl-emergency-containment",
+      "ctl-endpoint-isolation",
+      "ctl-vendor-disable"
+     ]
+    }
+   ],
+   "ranking": [
+    {
+     "rank": 1,
+     "strategy": "combined",
+     "residual_expected_impact": 23.856,
+     "relative_risk_reduction_vs_no_mitigation": 0.8528737900602233,
+     "implementation_cost_units": 44.0,
+     "operational_impact_index": 0.8765436825088345,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 2,
+     "strategy": "candidate_preventive",
+     "residual_expected_impact": 24.495,
+     "relative_risk_reduction_vs_no_mitigation": 0.8489329094368364,
+     "implementation_cost_units": 35.0,
+     "operational_impact_index": 0.7491107707337997,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 3,
+     "strategy": "reactive_containment",
+     "residual_expected_impact": 92.593,
+     "relative_risk_reduction_vs_no_mitigation": 0.42895467987283104,
+     "implementation_cost_units": 9.0,
+     "operational_impact_index": 0.507925,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 4,
+     "strategy": "baseline_controls",
+     "residual_expected_impact": 123.8785,
+     "relative_risk_reduction_vs_no_mitigation": 0.23600879451607035,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": true
+    },
+    {
+     "rank": 5,
+     "strategy": "no_mitigation",
+     "residual_expected_impact": 162.1465,
+     "relative_risk_reduction_vs_no_mitigation": 0.0,
+     "implementation_cost_units": 0.0,
+     "operational_impact_index": 0.0,
+     "pareto_efficient": false
+    }
+   ],
+   "inadmissible": []
+  }
+ },
+ "rank_controls": [
+  {
+   "control": "ctl-seg-student-labs",
+   "name": "Segment student and lab networks",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "impact_reduction": 50.004999999999995,
+   "critical_probability_reduction": 0.263,
+   "compromised_components_reduction": 5.649,
+   "cost_units": 4.0,
+   "operational_impact": 0.2,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 12.501249999999999
+  },
+  {
+   "control": "ctl-seg-services-db",
+   "name": "Segment core services and databases",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "impact_reduction": 41.373999999999995,
+   "critical_probability_reduction": 0.1345,
+   "compromised_components_reduction": 4.302,
+   "cost_units": 4.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 10.343499999999999
+  },
+  {
+   "control": "ctl-emergency-containment",
+   "name": "Targeted emergency containment",
+   "type": "emergency_containment",
+   "category": "reactive",
+   "impact_reduction": 26.565999999999995,
+   "critical_probability_reduction": 0.014000000000000012,
+   "compromised_components_reduction": 3.0589999999999993,
+   "cost_units": 2.0,
+   "operational_impact": 0.25,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 13.282999999999998
+  },
+  {
+   "control": "ctl-mfa-sso",
+   "name": "MFA on SSO identity provider",
+   "type": "mfa",
+   "category": "preventive",
+   "impact_reduction": 22.458,
+   "critical_probability_reduction": 0.07800000000000001,
+   "compromised_components_reduction": 2.1999999999999993,
+   "cost_units": 2.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 11.229
+  },
+  {
+   "control": "ctl-mfa-privileged",
+   "name": "MFA for privileged administration",
+   "type": "mfa",
+   "category": "preventive",
+   "impact_reduction": 12.587999999999994,
+   "critical_probability_reduction": 0.01100000000000001,
+   "compromised_components_reduction": 1.5540000000000003,
+   "cost_units": 1.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 12.587999999999994
+  },
+  {
+   "control": "application_isolation",
+   "name": "Application server isolation",
+   "type": "application_isolation",
+   "category": "reactive",
+   "impact_reduction": 10.50699999999999,
+   "critical_probability_reduction": 0.019500000000000017,
+   "compromised_components_reduction": 1.1319999999999997,
+   "cost_units": 2.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 5.253499999999995
+  },
+  {
+   "control": "ctl-least-priv-admin",
+   "name": "Least privilege for admin tooling",
+   "type": "least_privilege",
+   "category": "preventive",
+   "impact_reduction": 9.902999999999992,
+   "critical_probability_reduction": 0.006000000000000005,
+   "compromised_components_reduction": 1.2520000000000007,
+   "cost_units": 3.0,
+   "operational_impact": 0.15,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 3.300999999999997
+  },
+  {
+   "control": "ctl-mfa-vpn",
+   "name": "MFA on VPN gateway",
+   "type": "mfa",
+   "category": "preventive",
+   "impact_reduction": 9.637999999999991,
+   "critical_probability_reduction": 0.04750000000000004,
+   "compromised_components_reduction": 1.0314999999999994,
+   "cost_units": 1.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 9.637999999999991
+  },
+  {
+   "control": "ctl-patch-edge",
+   "name": "Patch VPN appliance and public CMS",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "impact_reduction": 8.114000000000004,
+   "critical_probability_reduction": 0.040000000000000036,
+   "compromised_components_reduction": 0.8825000000000003,
+   "cost_units": 1.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 8.114000000000004
+  },
+  {
+   "control": "ctl-seg-admin-finance",
+   "name": "Segment admin and finance network",
+   "type": "network_segmentation",
+   "category": "preventive",
+   "impact_reduction": 5.6129999999999995,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.5670000000000002,
+   "cost_units": 3.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 1.8709999999999998
+  },
+  {
+   "control": "ctl-least-priv-db",
+   "name": "Least privilege for application DB accounts",
+   "type": "least_privilege",
+   "category": "preventive",
+   "impact_reduction": 4.072000000000003,
+   "critical_probability_reduction": 0.020500000000000018,
+   "compromised_components_reduction": 0.2840000000000007,
+   "cost_units": 3.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 1.3573333333333342
+  },
+  {
+   "control": "ctl-endpoint-isolation",
+   "name": "Automated endpoint isolation",
+   "type": "endpoint_isolation",
+   "category": "reactive",
+   "impact_reduction": 3.042999999999992,
+   "critical_probability_reduction": 0.0020000000000000018,
+   "compromised_components_reduction": 0.37349999999999994,
+   "cost_units": 3.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 1.0143333333333306
+  },
+  {
+   "control": "ctl-acl-dmz-to-core",
+   "name": "Tighten DMZ-to-core firewall rules",
+   "type": "firewall_acl",
+   "category": "preventive",
+   "impact_reduction": 0.7279999999999944,
+   "critical_probability_reduction": 0.0040000000000000036,
+   "compromised_components_reduction": 0.06199999999999939,
+   "cost_units": 2.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.3639999999999972
+  },
+  {
+   "control": "ctl-api-auth",
+   "name": "Strong API authentication",
+   "type": "api_authentication",
+   "category": "preventive",
+   "impact_reduction": 0.37999999999999545,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.05749999999999922,
+   "cost_units": 3.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.12666666666666515
+  },
+  {
+   "control": "ctl-comm-block-api",
+   "name": "Block communication to compromised API/vendor",
+   "type": "communication_block",
+   "category": "reactive",
+   "impact_reduction": 0.09000000000000341,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.022500000000000853,
+   "cost_units": 1.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.09000000000000341
+  },
+  {
+   "control": "ctl-patch-all-deps",
+   "name": "Patch all packages with known vulnerabilities",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "impact_reduction": 0.0,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.0,
+   "cost_units": 4.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.0
+  },
+  {
+   "control": "ctl-patch-critical-deps",
+   "name": "Patch critical vulnerable libraries",
+   "type": "dependency_patching",
+   "category": "preventive",
+   "impact_reduction": 0.0,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.0,
+   "cost_units": 2.0,
+   "operational_impact": 0.05,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.0
+  },
+  {
+   "control": "ctl-vendor-disable",
+   "name": "Vendor account disabling",
+   "type": "vendor_account_disable",
+   "category": "reactive",
+   "impact_reduction": 0.0,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.0,
+   "cost_units": 1.0,
+   "operational_impact": 0.1,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.0
+  },
+  {
+   "control": "ctl-vendor-restriction",
+   "name": "Restrict vendor remote access (JIT, jump host)",
+   "type": "vendor_restriction",
+   "category": "preventive",
+   "impact_reduction": 0.0,
+   "critical_probability_reduction": 0.0,
+   "compromised_components_reduction": 0.0,
+   "cost_units": 2.0,
+   "operational_impact": 0.15,
+   "admissible": true,
+   "impact_reduction_per_cost_unit": 0.0
+  }
+ ],
+ "convergence": {
+  "by_trials": [
+   {
+    "trials": 100,
+    "mean": 11.69,
+    "se": 1.1574709499594364,
+    "p_critical": 0.44
+   },
+   {
+    "trials": 250,
+    "mean": 12.18,
+    "se": 0.7908769815843675,
+    "p_critical": 0.424
+   },
+   {
+    "trials": 500,
+    "mean": 12.122,
+    "se": 0.5506271261025922,
+    "p_critical": 0.408
+   },
+   {
+    "trials": 1000,
+    "mean": 12.331,
+    "se": 0.39909828238167105,
+    "p_critical": 0.405
+   },
+   {
+    "trials": 2000,
+    "mean": 12.1875,
+    "se": 0.27793465396563993,
+    "p_critical": 0.4
+   },
+   {
+    "trials": 5000,
+    "mean": 12.3158,
+    "se": 0.17729053576544915,
+    "p_critical": 0.3948
+   },
+   {
+    "trials": 10000,
+    "mean": 12.5967,
+    "se": 0.12650590860114005,
+    "p_critical": 0.4097
+   }
+  ],
+  "by_seed": [
+   {
+    "seed": 1,
+    "mean": 13.3375,
+    "p_critical": 0.418
+   },
+   {
+    "seed": 2,
+    "mean": 12.576,
+    "p_critical": 0.416
+   },
+   {
+    "seed": 3,
+    "mean": 12.7045,
+    "p_critical": 0.4165
+   },
+   {
+    "seed": 4,
+    "mean": 12.6675,
+    "p_critical": 0.402
+   },
+   {
+    "seed": 5,
+    "mean": 12.8435,
+    "p_critical": 0.4165
+   },
+   {
+    "seed": 6,
+    "mean": 12.8355,
+    "p_critical": 0.4065
+   },
+   {
+    "seed": 7,
+    "mean": 12.2725,
+    "p_critical": 0.4
+   },
+   {
+    "seed": 8,
+    "mean": 12.8555,
+    "p_critical": 0.4145
+   },
+   {
+    "seed": 9,
+    "mean": 12.389,
+    "p_critical": 0.3905
+   },
+   {
+    "seed": 10,
+    "mean": 12.588,
+    "p_critical": 0.3965
+   }
+  ]
+ },
+ "sensitivity": {
+  "detection_delay": [
+   {
+    "detection_delay": 0,
+    "expected_compromised": 7.0195,
+    "expected_impact": 36.236,
+    "p_critical": 0.311
+   },
+   {
+    "detection_delay": 1,
+    "expected_compromised": 7.773,
+    "expected_impact": 42.789,
+    "p_critical": 0.349
+   },
+   {
+    "detection_delay": 2,
+    "expected_compromised": 8.569,
+    "expected_impact": 51.4405,
+    "p_critical": 0.3735
+   },
+   {
+    "detection_delay": 3,
+    "expected_compromised": 9.6265,
+    "expected_impact": 61.1795,
+    "p_critical": 0.3955
+   },
+   {
+    "detection_delay": 4,
+    "expected_compromised": 10.427,
+    "expected_impact": 68.0975,
+    "p_critical": 0.396
+   },
+   {
+    "detection_delay": 5,
+    "expected_compromised": 11.084,
+    "expected_impact": 73.7575,
+    "p_critical": 0.399
+   },
+   {
+    "detection_delay": 6,
+    "expected_compromised": 11.5855,
+    "expected_impact": 78.0055,
+    "p_critical": 0.399
+   }
+  ],
+  "containment_effectiveness": [
+   {
+    "effectiveness": 0.0,
+    "expected_compromised": 12.1875,
+    "expected_impact": 83.0025
+   },
+   {
+    "effectiveness": 0.2,
+    "expected_compromised": 11.1125,
+    "expected_impact": 73.5495
+   },
+   {
+    "effectiveness": 0.4,
+    "expected_compromised": 10.1835,
+    "expected_impact": 65.4695
+   },
+   {
+    "effectiveness": 0.6,
+    "expected_compromised": 9.408,
+    "expected_impact": 58.6845
+   },
+   {
+    "effectiveness": 0.8,
+    "expected_compromised": 8.785,
+    "expected_impact": 53.2845
+   },
+   {
+    "effectiveness": 1.0,
+    "expected_compromised": 8.232,
+    "expected_impact": 48.4745
+   }
+  ]
+ },
+ "benchmark": [
+  {
+   "scenario": "sc-student-device",
+   "trials": 2000,
+   "setup_seconds": 0.010111500043421984,
+   "trials_seconds": 0.19851629994809628,
+   "total_seconds": 0.20862779999151826,
+   "ms_per_trial": 0.09925814997404814,
+   "transitions": 374.0
+  },
+  {
+   "scenario": "sc-student-device",
+   "trials": 10000,
+   "setup_seconds": 0.013460899936035275,
+   "trials_seconds": 1.001173899974674,
+   "total_seconds": 1.0146347999107093,
+   "ms_per_trial": 0.1001173899974674,
+   "transitions": 374.0
+  },
+  {
+   "scenario": "sc-faculty-credential",
+   "trials": 2000,
+   "setup_seconds": 0.006592000019736588,
+   "trials_seconds": 0.13982260006014258,
+   "total_seconds": 0.14641460007987916,
+   "ms_per_trial": 0.06991130003007129,
+   "transitions": 220.0
+  },
+  {
+   "scenario": "sc-faculty-credential",
+   "trials": 10000,
+   "setup_seconds": 0.01027349999640137,
+   "trials_seconds": 0.6559907000046223,
+   "total_seconds": 0.6662642000010237,
+   "ms_per_trial": 0.06559907000046224,
+   "transitions": 220.0
+  },
+  {
+   "scenario": "sc-dependency-compromise",
+   "trials": 2000,
+   "setup_seconds": 0.011770799988880754,
+   "trials_seconds": 0.1973501000320539,
+   "total_seconds": 0.20912090002093464,
+   "ms_per_trial": 0.09867505001602694,
+   "transitions": 410.0
+  },
+  {
+   "scenario": "sc-dependency-compromise",
+   "trials": 10000,
+   "setup_seconds": 0.014721699990332127,
+   "trials_seconds": 0.9765125999692827,
+   "total_seconds": 0.9912342999596149,
+   "ms_per_trial": 0.09765125999692828,
+   "transitions": 410.0
+  },
+  {
+   "scenario": "sc-vendor-compromise",
+   "trials": 2000,
+   "setup_seconds": 0.013388799969106913,
+   "trials_seconds": 0.21328769996762276,
+   "total_seconds": 0.22667649993672967,
+   "ms_per_trial": 0.10664384998381138,
+   "transitions": 446.0
+  },
+  {
+   "scenario": "sc-vendor-compromise",
+   "trials": 10000,
+   "setup_seconds": 0.016412299941293895,
+   "trials_seconds": 1.0193520999746397,
+   "total_seconds": 1.0357643999159336,
+   "ms_per_trial": 0.10193520999746397,
+   "transitions": 446.0
+  }
+ ],
+ "sbom": {
+  "summary": {
+   "application": "app-student-portal",
+   "application_name": "student-portal",
+   "total_components": 52,
+   "direct_dependencies": 3,
+   "transitive_dependencies": 49,
+   "vulnerability_findings": 0,
+   "new_nodes": 50,
+   "matched_components": 2,
+   "unattached_components": 0,
+   "new_relationships": 135,
+   "existing_relationships_skipped": 2,
+   "new_node_ids": [
+    "pkg-npm-accepts-1-3-7",
+    "pkg-npm-array-flatten-1-1-1",
+    "pkg-npm-axios-0-21-1",
+    "pkg-npm-body-parser-1-19-0",
+    "pkg-npm-bytes-3-1-0",
+    "pkg-npm-content-disposition-0-5-3",
+    "pkg-npm-content-type-1-0-4",
+    "pkg-npm-cookie-signature-1-0-6",
+    "pkg-npm-cookie-0-4-0",
+    "pkg-npm-debug-2-6-9",
+    "pkg-npm-depd-1-1-2",
+    "pkg-npm-destroy-1-0-4",
+    "pkg-npm-ee-first-1-1-1",
+    "pkg-npm-encodeurl-1-0-2",
+    "pkg-npm-escape-html-1-0-3",
+    "pkg-npm-etag-1-8-1",
+    "pkg-npm-finalhandler-1-1-2",
+    "pkg-npm-follow-redirects-1-14-1",
+    "pkg-npm-forwarded-0-1-2",
+    "pkg-npm-fresh-0-5-2",
+    "pkg-npm-http-errors-1-7-2",
+    "pkg-npm-iconv-lite-0-4-24",
+    "pkg-npm-inherits-2-0-3",
+    "pkg-npm-ipaddr-js-1-9-1",
+    "pkg-npm-media-typer-0-3-0",
+    "pkg-npm-merge-descriptors-1-0-1",
+    "pkg-npm-methods-1-1-2",
+    "pkg-npm-mime-db-1-44-0",
+    "pkg-npm-mime-types-2-1-27",
+    "pkg-npm-mime-1-6-0",
+    "pkg-npm-ms-2-0-0",
+    "pkg-npm-negotiator-0-6-2",
+    "pkg-npm-on-finished-2-3-0",
+    "pkg-npm-parseurl-1-3-3",
+    "pkg-npm-path-to-regexp-0-1-7",
+    "pkg-npm-proxy-addr-2-0-6",
+    "pkg-npm-qs-6-7-0",
+    "pkg-npm-range-parser-1-2-1",
+    "pkg-npm-raw-body-2-4-0",
+    "pkg-npm-safe-buffer-5-1-2",
+    "pkg-npm-safer-buffer-2-1-2",
+    "pkg-npm-send-0-17-1",
+    "pkg-npm-serve-static-1-14-1",
+    "pkg-npm-setprototypeof-1-1-1",
+    "pkg-npm-statuses-1-5-0",
+    "pkg-npm-toidentifier-1-0-0",
+    "pkg-npm-type-is-1-6-18",
+    "pkg-npm-unpipe-1-0-0",
+    "pkg-npm-utils-merge-1-0-1",
+    "pkg-npm-vary-1-1-2"
+   ],
+   "matched_node_ids": [
+    "pkg-express",
+    "pkg-lodash"
+   ],
+   "invalid_relationships": [],
+   "unresolved_components": [
+    {
+     "ref": "pkg:npm/optional-native-addon",
+     "from": "student-portal-root",
+     "reason": "dependsOn ref not found among components"
+    }
+   ],
+   "warnings": [
+    "component '/package-lock.json' type 'file' not imported (supported: ['application', 'container', 'framework', 'library', 'platform'])"
+   ],
+   "note": "A package being present or listed with a vulnerability is NOT compromise; vulnerability findings are only those supplied in the SBOM. Compromise is evaluated by the simulation."
+  },
+  "nodes_after": 157,
+  "edges_after": 627,
+  "entry": "pkg-npm-qs-6-7-0",
+  "run": {
+   "p_any_entry": 1.0,
+   "expected_compromised": 2.9915,
+   "expected_devices": 27.414,
+   "p_critical": 0.086,
+   "expected_impact": 16.2925,
+   "max_impact": 848.0,
+   "impact_fraction": 0.019212853773584906,
+   "blast": {
+    "mean": 2.9915,
+    "std": 6.00844636740647,
+    "min": 1.0,
+    "median": 2.0,
+    "p95": 9.0,
+    "max": 54.0
+   },
+   "blast_given_entry": {
+    "mean": 2.9915,
+    "std": 6.00844636740647,
+    "min": 1.0,
+    "median": 2.0,
+    "p95": 9.0,
+    "max": 54.0
+   },
+   "zones_reached": {
+    "mean": 1.433,
+    "std": 1.492484840794036,
+    "min": 1.0,
+    "median": 1.0,
+    "p95": 4.0,
+    "max": 11.0
+   },
+   "max_hop_depth": {
+    "mean": 1.063,
+    "std": 1.8934178091483136,
+    "min": 0.0,
+    "median": 1.0,
+    "p95": 5.0,
+    "max": 14.0
+   },
+   "histogram": {
+    "1": 964,
+    "2": 593,
+    "3": 233,
+    "4": 48,
+    "5": 29,
+    "6": 3,
+    "7": 13,
+    "8": 15,
+    "9": 7,
+    "10": 6,
+    "11": 4,
+    "12": 1,
+    "13": 7,
+    "14": 8,
+    "15": 2,
+    "16": 5,
+    "17": 4,
+    "18": 1,
+    "19": 1,
+    "20": 1,
+    "21": 3,
+    "22": 1,
+    "23": 3,
+    "24": 3,
+    "26": 1,
+    "27": 2,
+    "28": 1,
+    "29": 1,
+    "30": 2,
+    "33": 4,
+    "35": 4,
+    "37": 3,
+    "38": 1,
+    "39": 6,
+    "40": 2,
+    "41": 5,
+    "42": 2,
+    "43": 2,
+    "44": 3,
+    "45": 3,
+    "47": 1,
+    "50": 1,
+    "54": 1
+   },
+   "top_nodes": [
+    {
+     "id": "pkg-npm-qs-6-7-0",
+     "name": "qs 6.7.0",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 2,
+     "p": 1.0,
+     "lo": 0.9980828823994873,
+     "hi": 1.0,
+     "risk": 2.0
+    },
+    {
+     "id": "pkg-express",
+     "name": "express 4.17.1",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 3,
+     "p": 0.371,
+     "lo": 0.3500945824012118,
+     "hi": 0.3924000339397205,
+     "risk": 1.484
+    },
+    {
+     "id": "pkg-npm-body-parser-1-19-0",
+     "name": "body-parser 1.19.0",
+     "type": "software_dependency",
+     "zone": "z-software",
+     "criticality": 2,
+     "p": 0.2875,
+     "lo": 0.2680862996529803,
+     "hi": 0.3077284753272376,
+     "risk": 0.575
+    },
+    {
+     "id": "app-faculty-portal",
+     "name": "Faculty Portal",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.091,
+     "lo": 0.07916677708241403,
+     "hi": 0.10440142511480556,
+     "risk": 0.728
+    },
+    {
+     "id": "app-student-portal",
+     "name": "Student Portal",
+     "type": "application",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.0785,
+     "lo": 0.06750412746874632,
+     "hi": 0.0911120026684861,
+     "risk": 0.628
+    },
+    {
+     "id": "db-student-records",
+     "name": "Student Records Database",
+     "type": "database",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.067,
+     "lo": 0.056851495244633087,
+     "hi": 0.07880872859741113,
+     "risk": 1.072
+    },
+    {
+     "id": "dmz-switch",
+     "name": "DMZ Switch",
+     "type": "network_device",
+     "zone": "z-dmz",
+     "criticality": 4,
+     "p": 0.0535,
+     "lo": 0.04446603619344547,
+     "hi": 0.06424594982381258,
+     "risk": 0.428
+    },
+    {
+     "id": "svc-sso-idp",
+     "name": "Single Sign-On Identity Provider",
+     "type": "infrastructure_asset",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.0445,
+     "lo": 0.036302529260018986,
+     "hi": 0.054443964874048296,
+     "risk": 0.712
+    },
+    {
+     "id": "db-exam",
+     "name": "Examination Database",
+     "type": "database",
+     "zone": "z-services",
+     "criticality": 5,
+     "p": 0.038,
+     "lo": 0.03046747631677216,
+     "hi": 0.0473039403461018,
+     "risk": 0.608
+    },
+    {
+     "id": "app-erp",
+     "name": "College ERP",
+     "type": "application",
+     "zone": "z-apps",
+     "criticality": 5,
+     "p": 0.0355,
+     "lo": 0.028239757624593097,
+     "hi": 0.044541244626283415,
+     "risk": 0.568
+    }
+   ],
+   "top_paths": [
+    {
+     "p": 0.0205,
+     "target": "db-student-records",
+     "nodes": [
+      "pkg-npm-qs-6-7-0",
+      "pkg-express",
+      "app-faculty-portal",
+      "db-student-records"
+     ],
+     "hops": 3
+    },
+    {
+     "p": 0.0205,
+     "target": "db-student-records",
+     "nodes": [
+      "pkg-npm-qs-6-7-0",
+      "pkg-express",
+      "app-student-portal",
+      "db-student-records"
+     ],
+     "hops": 3
+    },
+    {
+     "p": 0.018,
+     "target": "db-exam",
+     "nodes": [
+      "pkg-npm-qs-6-7-0",
+      "pkg-express",
+      "app-student-portal",
+      "db-exam"
+     ],
+     "hops": 3
+    },
+    {
+     "p": 0.012,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "pkg-npm-qs-6-7-0",
+      "pkg-express",
+      "app-student-portal",
+      "svc-sso-idp"
+     ],
+     "hops": 3
+    },
+    {
+     "p": 0.01,
+     "target": "svc-sso-idp",
+     "nodes": [
+      "pkg-npm-qs-6-7-0",
+      "pkg-express",
+      "app-faculty-portal",
+      "svc-sso-idp"
+     ],
+     "hops": 3
+    }
+   ],
+   "zones": [
+    {
+     "zone": "z-software",
+     "name": "Software Supply Chain",
+     "nodes": 65,
+     "expected_compromised": 1.6585,
+     "probability_any_compromised": 1.0
+    },
+    {
+     "zone": "z-dmz",
+     "name": "DMZ / Public Application Layer",
+     "nodes": 9,
+     "expected_compromised": 0.3845,
+     "probability_any_compromised": 0.1275
+    },
+    {
+     "zone": "z-services",
+     "name": "Core Services & Databases",
+     "nodes": 17,
+     "expected_compromised": 0.3505,
+     "probability_any_compromised": 0.085
+    },
+    {
+     "zone": "z-apps",
+     "name": "Internal Application Tier",
+     "nodes": 4,
+     "expected_compromised": 0.1145,
+     "probability_any_compromised": 0.0465
+    },
+    {
+     "zone": "z-core",
+     "name": "Core Network",
+     "nodes": 6,
+     "expected_compromised": 0.0715,
+     "probability_any_compromised": 0.0405
+    },
+    {
+     "zone": "z-cloud",
+     "name": "Cloud Services",
+     "nodes": 5,
+     "expected_compromised": 0.058,
+     "probability_any_compromised": 0.0365
+    },
+    {
+     "zone": "z-admin",
+     "name": "Administration & Finance",
+     "nodes": 9,
+     "expected_compromised": 0.107,
+     "probability_any_compromised": 0.0215
+    },
+    {
+     "zone": "z-labs",
+     "name": "Computer Labs",
+     "nodes": 8,
+     "expected_compromised": 0.1365,
+     "probability_any_compromised": 0.021
+    },
+    {
+     "zone": "z-faculty",
+     "name": "Faculty Network",
+     "nodes": 6,
+     "expected_compromised": 0.0685,
+     "probability_any_compromised": 0.0205
+    },
+    {
+     "zone": "z-vendor",
+     "name": "Third-Party Vendors & APIs",
+     "nodes": 10,
+     "expected_compromised": 0.018,
+     "probability_any_compromised": 0.017
+    },
+    {
+     "zone": "z-perimeter",
+     "name": "Perimeter",
+     "nodes": 5,
+     "expected_compromised": 0.0155,
+     "probability_any_compromised": 0.014
+    },
+    {
+     "zone": "z-student",
+     "name": "Student Network",
+     "nodes": 6,
+     "expected_compromised": 0.0085,
+     "probability_any_compromised": 0.003
+    },
+    {
+     "zone": "z-external",
+     "name": "External Internet",
+     "nodes": 3,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    },
+    {
+     "zone": "z-guest",
+     "name": "Guest Network",
+     "nodes": 4,
+     "expected_compromised": 0.0,
+     "probability_any_compromised": 0.0
+    }
+   ],
+   "availability": {
+    "expected_services_potentially_affected": 0.628,
+    "expected_essential_services_potentially_affected": 0.4135,
+    "probability_any_essential_service_affected": 0.1275
+   },
+   "timing": {
+    "setup_seconds": 0.05197299993596971,
+    "trials_seconds": 0.14461870002560318,
+    "total_seconds": 0.19659169996157289,
+    "ms_per_trial": 0.07230935001280159,
+    "transitions": 495.0
+   }
+  },
+  "selected": {
+   "pkg-express": 0.371,
+   "pkg-npm-body-parser-1-19-0": 0.2875,
+   "app-student-portal": 0.0785,
+   "app-faculty-portal": 0.091,
+   "db-student-records": 0.067
+  }
+ },
+ "ml_campus": {
+  "n_train": 6000,
+  "n_test": 3000,
+  "n_estimators": 150,
+  "contamination": 0.05,
+  "features": [
+   "cpu_util_pct",
+   "mem_util_pct",
+   "packets_per_sec",
+   "bytes_sent",
+   "bytes_recv",
+   "active_connections",
+   "failed_logins",
+   "unusual_outbound_mb",
+   "dns_requests_per_min",
+   "flow_duration_sec"
+  ],
+  "classes": [
+   "normal",
+   "suspicious_student_endpoint",
+   "suspicious_faculty_credentials",
+   "malicious_dependency",
+   "suspicious_vendor_access"
+  ],
+  "train_class_counts": {
+   "normal": 3467,
+   "suspicious_student_endpoint": 888,
+   "suspicious_faculty_credentials": 724,
+   "malicious_dependency": 544,
+   "suspicious_vendor_access": 377
+  },
+  "test_class_counts": {
+   "normal": 1769,
+   "suspicious_student_endpoint": 383,
+   "suspicious_faculty_credentials": 359,
+   "malicious_dependency": 321,
+   "suspicious_vendor_access": 168
+  },
+  "metrics": {
+   "data": "SYNTHETIC held-out test set (independent seed); NOT UNSW-NB15 / CICIDS2017",
+   "isolation_forest": {
+    "precision": 0.9120879120879121,
+    "recall": 0.8090982940698619,
+    "f1": 0.8575118381403358,
+    "roc_auc": 0.9345975159335409,
+    "false_positive_rate": 0.054267947993216506,
+    "flagged_fraction": 0.364,
+    "n_normal": 1769,
+    "n_attack": 1231,
+    "detection_rate_by_class": {
+     "suspicious_student_endpoint": 0.7519582245430809,
+     "suspicious_faculty_credentials": 0.8635097493036211,
+     "malicious_dependency": 0.8161993769470405,
+     "suspicious_vendor_access": 0.8095238095238095
+    }
+   },
+   "random_forest": {
+    "accuracy": 0.935,
+    "macro_f1": 0.9105645703002633,
+    "per_class": {
+     "normal": {
+      "precision": 0.9407530454042082,
+      "recall": 0.9604296212549462,
+      "f1": 0.9504895104895105,
+      "support": 1769
+     },
+     "suspicious_student_endpoint": {
+      "precision": 0.9035532994923858,
+      "recall": 0.9295039164490861,
+      "f1": 0.9163449163449163,
+      "support": 383
+     },
+     "suspicious_faculty_credentials": {
+      "precision": 0.9532967032967034,
+      "recall": 0.9665738161559888,
+      "f1": 0.9598893499308437,
+      "support": 359
+     },
+     "malicious_dependency": {
+      "precision": 0.9440559440559441,
+      "recall": 0.8411214953271028,
+      "f1": 0.8896210873146623,
+      "support": 321
+     },
+     "suspicious_vendor_access": {
+      "precision": 0.8866666666666667,
+      "recall": 0.7916666666666666,
+      "f1": 0.8364779874213837,
+      "support": 168
+     }
+    },
+    "confusion_matrix": {
+     "labels": [
+      "normal",
+      "suspicious_student_endpoint",
+      "suspicious_faculty_credentials",
+      "malicious_dependency",
+      "suspicious_vendor_access"
+     ],
+     "rows_true_cols_predicted": [
+      [
+       1699,
+       36,
+       12,
+       9,
+       13
+      ],
+      [
+       20,
+       356,
+       1,
+       6,
+       0
+      ],
+      [
+       9,
+       0,
+       347,
+       0,
+       3
+      ],
+      [
+       48,
+       1,
+       1,
+       270,
+       1
+      ],
+      [
+       30,
+       1,
+       3,
+       1,
+       133
+      ]
+     ]
+    },
+    "class_imbalance_handling": "class_weight='balanced_subsample'; macro-F1 and per-class recall reported (accuracy alone is misleading)"
+   }
+  },
+  "train_seconds": 11.32
+ },
+ "ml_unsw": {
+  "version": 1,
+  "trained_at": "2026-12-06T15:08:38Z",
+  "seed": 1234,
+  "contamination": 0.05,
+  "sklearn_version": "1.7.2",
+  "provenance": {
+   "dataset": "UNSW-NB15 (official training-set / testing-set partition, used in full; no sampling)",
+   "source": {
+    "name": "UNSW-NB15",
+    "page": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+    "files_location": "official UNSW Canberra OneDrive folder linked from the page above: UNSW-NB15 dataset / CSV Files / Training and Testing Sets",
+    "licence_note": "Free use for academic research purposes (per the dataset page); cite the papers below.",
+    "citation": [
+     "Moustafa, Nour, and Jill Slay. \"UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set).\" Military Communications and Information Systems Conference (MilCIS), 2015. IEEE, 2015.",
+     "Moustafa, Nour, and Jill Slay. \"The evaluation of Network Anomaly Detection Systems: Statistical analysis of the UNSW-NB15 dataset and the comparison with the KDD99 dataset.\" Information Security Journal: A Global Perspective (2016): 1-14."
+    ]
+   },
+   "download_date_recorded": "2026-12-06",
+   "files": {
+    "train": {
+     "file": "UNSW_NB15_training-set.csv",
+     "present": true,
+     "recorded_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+     "size_bytes": 32293018,
+     "sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+     "matches_recorded": true
+    },
+    "test": {
+     "file": "UNSW_NB15_testing-set.csv",
+     "present": true,
+     "recorded_sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+     "size_bytes": 15380800,
+     "sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+     "matches_recorded": true
+    },
+    "features": {
+     "file": "NUSW-NB15_features.csv",
+     "present": true,
+     "recorded_sha256": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+     "size_bytes": 4044,
+     "sha256": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+     "matches_recorded": true
+    }
+   },
+   "synthetic": false,
+   "note": "Public-dataset models. Separate from the synthetic-campus models; metrics are on UNSW-NB15's own held-out testing set and say nothing about the RVCE campus. CICIDS2017 was NOT used."
+  },
+  "dataset": {
+   "train_rows": 175341,
+   "test_rows": 82332,
+   "train_class_counts": {
+    "Normal": 56000,
+    "Analysis": 2000,
+    "Backdoor": 1746,
+    "DoS": 12264,
+    "Exploits": 33393,
+    "Fuzzers": 18184,
+    "Generic": 40000,
+    "Reconnaissance": 10491,
+    "Shellcode": 1133,
+    "Worms": 130
+   },
+   "test_class_counts": {
+    "Normal": 37000,
+    "Analysis": 677,
+    "Backdoor": 583,
+    "DoS": 4089,
+    "Exploits": 11132,
+    "Fuzzers": 6062,
+    "Generic": 18871,
+    "Reconnaissance": 3496,
+    "Shellcode": 378,
+    "Worms": 44
+   },
+   "benign_train_rows_for_isolation_forest": 56000,
+   "raw_feature_columns": 42,
+   "excluded_a_priori": [
+    "stcpb",
+    "dtcpb"
+   ],
+   "numeric_features_used": 37,
+   "categorical_features_used": [
+    "proto",
+    "service",
+    "state"
+   ],
+   "encoded_feature_count_random_forest": 74,
+   "encoded_feature_count_isolation_forest": 66,
+   "missing_values_train": 0,
+   "missing_values_test": 0,
+   "test_only_category_values": {
+    "proto": [],
+    "service": [],
+    "state": [
+     "ACC",
+     "CLO"
+    ]
+   },
+   "test_rows_duplicated_in_train": 8541,
+   "sampling": "none (full official partition)"
+  },
+  "preprocessing": {
+   "random_forest": {
+    "numeric_features": 37,
+    "numeric_names": [
+     "dur",
+     "spkts",
+     "dpkts",
+     "sbytes",
+     "dbytes",
+     "rate",
+     "sttl",
+     "dttl",
+     "sload",
+     "dload",
+     "sloss",
+     "dloss",
+     "sinpkt",
+     "dinpkt",
+     "sjit",
+     "djit",
+     "swin",
+     "dwin",
+     "tcprtt",
+     "synack",
+     "ackdat",
+     "smean",
+     "dmean",
+     "trans_depth",
+     "response_body_len",
+     "ct_srv_src",
+     "ct_state_ttl",
+     "ct_dst_ltm",
+     "ct_src_dport_ltm",
+     "ct_dst_sport_ltm",
+     "ct_dst_src_ltm",
+     "is_ftp_login",
+     "ct_ftp_cmd",
+     "ct_flw_http_mthd",
+     "ct_src_ltm",
+     "ct_srv_dst",
+     "is_sm_ips_ports"
+    ],
+    "categorical": {
+     "proto": {
+      "vocabulary_size": 12,
+      "vocabulary": [
+       "any",
+       "arp",
+       "gre",
+       "ipv6",
+       "mobile",
+       "ospf",
+       "pim",
+       "sctp",
+       "sun-nd",
+       "tcp",
+       "udp",
+       "unas"
+      ]
+     },
+     "service": {
+      "vocabulary_size": 13,
+      "vocabulary": [
+       "-",
+       "dhcp",
+       "dns",
+       "ftp",
+       "ftp-data",
+       "http",
+       "irc",
+       "pop3",
+       "radius",
+       "smtp",
+       "snmp",
+       "ssh",
+       "ssl"
+      ]
+     },
+     "state": {
+      "vocabulary_size": 9,
+      "vocabulary": [
+       "CON",
+       "ECO",
+       "FIN",
+       "INT",
+       "PAR",
+       "REQ",
+       "RST",
+       "URN",
+       "no"
+      ]
+     }
+    },
+    "encoded_feature_count": 74,
+    "proto_top_k": 12,
+    "transforms": [
+     "non-finite -> training median",
+     "clip at 0",
+     "log1p",
+     "z-score (training mean/std)",
+     "one-hot (+ __other__)"
+    ]
+   },
+   "isolation_forest": {
+    "numeric_features": 37,
+    "numeric_names": [
+     "dur",
+     "spkts",
+     "dpkts",
+     "sbytes",
+     "dbytes",
+     "rate",
+     "sttl",
+     "dttl",
+     "sload",
+     "dload",
+     "sloss",
+     "dloss",
+     "sinpkt",
+     "dinpkt",
+     "sjit",
+     "djit",
+     "swin",
+     "dwin",
+     "tcprtt",
+     "synack",
+     "ackdat",
+     "smean",
+     "dmean",
+     "trans_depth",
+     "response_body_len",
+     "ct_srv_src",
+     "ct_state_ttl",
+     "ct_dst_ltm",
+     "ct_src_dport_ltm",
+     "ct_dst_sport_ltm",
+     "ct_dst_src_ltm",
+     "is_ftp_login",
+     "ct_ftp_cmd",
+     "ct_flw_http_mthd",
+     "ct_src_ltm",
+     "ct_srv_dst",
+     "is_sm_ips_ports"
+    ],
+    "categorical": {
+     "proto": {
+      "vocabulary_size": 7,
+      "vocabulary": [
+       "arp",
+       "icmp",
+       "igmp",
+       "ospf",
+       "rtp",
+       "tcp",
+       "udp"
+      ]
+     },
+     "service": {
+      "vocabulary_size": 10,
+      "vocabulary": [
+       "-",
+       "dns",
+       "ftp",
+       "ftp-data",
+       "http",
+       "pop3",
+       "radius",
+       "smtp",
+       "snmp",
+       "ssh"
+      ]
+     },
+     "state": {
+      "vocabulary_size": 9,
+      "vocabulary": [
+       "CON",
+       "ECO",
+       "FIN",
+       "INT",
+       "PAR",
+       "REQ",
+       "RST",
+       "URN",
+       "no"
+      ]
+     }
+    },
+    "encoded_feature_count": 66,
+    "proto_top_k": 12,
+    "transforms": [
+     "non-finite -> training median",
+     "clip at 0",
+     "log1p",
+     "z-score (training mean/std)",
+     "one-hot (+ __other__)"
+    ]
+   }
+  },
+  "hyperparameters": {
+   "random_forest": {
+    "n_estimators": 100,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced_subsample",
+    "random_state": 1234
+   },
+   "isolation_forest": {
+    "n_estimators": 150,
+    "contamination": 0.05,
+    "random_state": 1234
+   },
+   "tuning": "none: parameters fixed before the test partition was evaluated"
+  },
+  "timing_seconds": {
+   "data_load": 17.37,
+   "isolation_forest_train": 3.24,
+   "random_forest_train": 25.66,
+   "isolation_forest_inference_test": 4.055,
+   "random_forest_inference_test": 0.844,
+   "inference_ms_per_1000_flows": {
+    "isolation_forest": 49.254,
+    "random_forest": 10.251
+   }
+  },
+  "metrics": {
+   "data": "UNSW-NB15 held-out testing partition (official); NOT synthetic",
+   "isolation_forest": {
+    "precision": 0.875749015579524,
+    "recall": 0.4513588634959852,
+    "f1": 0.5956969838127402,
+    "roc_auc": 0.8197623112722711,
+    "false_positive_rate": 0.07845945945945947,
+    "flagged_fraction": 0.28377787494534323,
+    "n_normal": 37000,
+    "n_attack": 45332,
+    "detection_rate_by_category": {
+     "Analysis": 0.21270310192023634,
+     "Backdoor": 0.2727272727272727,
+     "DoS": 0.1474688187820983,
+     "Exploits": 0.09854473589651455,
+     "Fuzzers": 0.1093698449356648,
+     "Generic": 0.939324890042923,
+     "Reconnaissance": 0.018306636155606407,
+     "Shellcode": 0.0,
+     "Worms": 0.11363636363636363
+    }
+   },
+   "random_forest": {
+    "accuracy": 0.7221372006024389,
+    "macro_f1": 0.5110009057939975,
+    "weighted_f1": 0.7652518096196295,
+    "macro_roc_auc_ovr": 0.948793969091253,
+    "roc_auc_ovr_by_category": {
+     "Analysis": 0.8863532911779728,
+     "Backdoor": 0.9272732119592862,
+     "DoS": 0.9104717681222793,
+     "Exploits": 0.9489517869327013,
+     "Fuzzers": 0.8753111385141874,
+     "Generic": 0.9982857593616599,
+     "Normal": 0.9805604736586053,
+     "Reconnaissance": 0.9800181492256961,
+     "Shellcode": 0.9943454212861441,
+     "Worms": 0.9863686906739965
+    },
+    "per_category": {
+     "Normal": {
+      "precision": 0.9710645973469618,
+      "recall": 0.6984054054054054,
+      "f1": 0.8124695414315134,
+      "support": 37000
+     },
+     "Analysis": {
+      "precision": 0.003695491500369549,
+      "recall": 0.007385524372230428,
+      "f1": 0.0049261083743842365,
+      "support": 677
+     },
+     "Backdoor": {
+      "precision": 0.0449663207718915,
+      "recall": 0.4236706689536878,
+      "f1": 0.08130348913759051,
+      "support": 583
+     },
+     "DoS": {
+      "precision": 0.3416289592760181,
+      "recall": 0.2215700660308144,
+      "f1": 0.2688028482421006,
+      "support": 4089
+     },
+     "Exploits": {
+      "precision": 0.758316717389023,
+      "recall": 0.6491196550485088,
+      "f1": 0.6994821160640821,
+      "support": 11132
+     },
+     "Fuzzers": {
+      "precision": 0.27366136034732275,
+      "recall": 0.6238865061035962,
+      "f1": 0.3804446232773363,
+      "support": 6062
+     },
+     "Generic": {
+      "precision": 0.9994516341302917,
+      "recall": 0.9658205712468868,
+      "f1": 0.9823483439782251,
+      "support": 18871
+     },
+     "Reconnaissance": {
+      "precision": 0.8955410040536327,
+      "recall": 0.8215102974828375,
+      "f1": 0.8569297329553931,
+      "support": 3496
+     },
+     "Shellcode": {
+      "precision": 0.23187365398420676,
+      "recall": 0.8544973544973545,
+      "f1": 0.36476566911349523,
+      "support": 378
+     },
+     "Worms": {
+      "precision": 0.7105263157894737,
+      "recall": 0.6136363636363636,
+      "f1": 0.6585365853658537,
+      "support": 44
+     }
+    },
+    "confusion_matrix": {
+     "labels": [
+      "Normal",
+      "Analysis",
+      "Backdoor",
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Reconnaissance",
+      "Shellcode",
+      "Worms"
+     ],
+     "rows_true_cols_predicted": [
+      [
+       25841,
+       864,
+       1,
+       29,
+       626,
+       9337,
+       3,
+       16,
+       282,
+       1
+      ],
+      [
+       38,
+       5,
+       312,
+       208,
+       55,
+       58,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       35,
+       5,
+       247,
+       216,
+       11,
+       61,
+       0,
+       1,
+       7,
+       0
+      ],
+      [
+       40,
+       208,
+       1998,
+       906,
+       676,
+       149,
+       1,
+       32,
+       78,
+       1
+      ],
+      [
+       127,
+       213,
+       2067,
+       724,
+       7226,
+       282,
+       5,
+       266,
+       217,
+       5
+      ],
+      [
+       522,
+       32,
+       606,
+       437,
+       294,
+       3782,
+       1,
+       18,
+       370,
+       0
+      ],
+      [
+       3,
+       0,
+       12,
+       77,
+       436,
+       83,
+       18226,
+       1,
+       29,
+       4
+      ],
+      [
+       3,
+       26,
+       250,
+       53,
+       179,
+       28,
+       0,
+       2872,
+       85,
+       0
+      ],
+      [
+       2,
+       0,
+       0,
+       1,
+       13,
+       38,
+       0,
+       1,
+       323,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       13,
+       2,
+       0,
+       0,
+       1,
+       27
+      ]
+     ]
+    },
+    "binary_attack_vs_normal": {
+     "precision": 0.7997343909836507,
+     "recall": 0.9830142063001853,
+     "f1": 0.8819530345462282,
+     "roc_auc": 0.9805604736586052,
+     "false_positive_rate": 0.3015945945945946,
+     "flagged_fraction": 0.6767842394208813,
+     "n_normal": 37000,
+     "n_attack": 45332
+    }
+   },
+   "deduplicated_test": {
+    "note": "same models, test rows with an exact feature duplicate in the training partition removed (leakage check)",
+    "rows_kept": 73791,
+    "rows_removed": 8541,
+    "isolation_forest": {
+     "precision": 0.892242857842897,
+     "recall": 0.4758644120952356,
+     "f1": 0.620692006136015,
+     "roc_auc": 0.8220410890605234,
+     "false_positive_rate": 0.06189484350371538,
+     "flagged_fraction": 0.2765513409494383,
+     "n_normal": 35528,
+     "n_attack": 38263,
+     "detection_rate_by_category": {
+      "Analysis": 0.2572463768115942,
+      "Backdoor": 0.27461139896373055,
+      "DoS": 0.1697841726618705,
+      "Exploits": 0.0909967845659164,
+      "Fuzzers": 0.10998103775211171,
+      "Generic": 0.9349233191439734,
+      "Reconnaissance": 0.011874469889737066,
+      "Shellcode": 0.0,
+      "Worms": 0.11363636363636363
+     }
+    },
+    "random_forest": {
+     "accuracy": 0.7568538168611348,
+     "macro_f1": 0.5415941994242789,
+     "weighted_f1": 0.7896746314389822,
+     "macro_roc_auc_ovr": 0.9637385524070016,
+     "roc_auc_ovr_by_category": {
+      "Analysis": 0.9085294700237916,
+      "Backdoor": 0.9718269733521419,
+      "DoS": 0.9562433761467104,
+      "Exploits": 0.9749314128687164,
+      "Fuzzers": 0.8797098509092023,
+      "Generic": 0.998591142897616,
+      "Normal": 0.9780770519361951,
+      "Reconnaissance": 0.9892717402157197,
+      "Shellcode": 0.9937129134579258,
+      "Worms": 0.9864915922619967
+     },
+     "per_category": {
+      "Normal": {
+       "precision": 0.9704508292455034,
+       "recall": 0.701615627111011,
+       "f1": 0.814421537556768,
+       "support": 35528
+      },
+      "Analysis": {
+       "precision": 0.0054525627044711015,
+       "recall": 0.009057971014492754,
+       "f1": 0.0068073519400953025,
+       "support": 552
+      },
+      "Backdoor": {
+       "precision": 0.14136125654450263,
+       "recall": 0.41968911917098445,
+       "f1": 0.21148825065274152,
+       "support": 579
+      },
+      "DoS": {
+       "precision": 0.33685064935064934,
+       "recall": 0.3980815347721823,
+       "f1": 0.3649153660145087,
+       "support": 2085
+      },
+      "Exploits": {
+       "precision": 0.761146832507642,
+       "recall": 0.7739549839228296,
+       "f1": 0.7674974756868789,
+       "support": 9330
+      },
+      "Fuzzers": {
+       "precision": 0.28416125622829536,
+       "recall": 0.6488536459231167,
+       "f1": 0.3952328450674647,
+       "support": 5801
+      },
+      "Generic": {
+       "precision": 0.9993954781767622,
+       "recall": 0.9640212257274476,
+       "f1": 0.9813896886408833,
+       "support": 17149
+      },
+      "Reconnaissance": {
+       "precision": 0.8577586206896551,
+       "recall": 0.8439355385920272,
+       "f1": 0.8507909362975631,
+       "support": 2358
+      },
+      "Shellcode": {
+       "precision": 0.22578295702840495,
+       "recall": 0.8493150684931506,
+       "f1": 0.3567318757192175,
+       "support": 365
+      },
+      "Worms": {
+       "precision": 0.7297297297297297,
+       "recall": 0.6136363636363636,
+       "f1": 0.6666666666666666,
+       "support": 44
+      }
+     },
+     "confusion_matrix": {
+      "labels": [
+       "Normal",
+       "Analysis",
+       "Backdoor",
+       "DoS",
+       "Exploits",
+       "Fuzzers",
+       "Generic",
+       "Reconnaissance",
+       "Shellcode",
+       "Worms"
+      ],
+      "rows_true_cols_predicted": [
+       [
+        24927,
+        864,
+        1,
+        29,
+        626,
+        8782,
+        3,
+        16,
+        279,
+        1
+       ],
+       [
+        38,
+        5,
+        196,
+        199,
+        55,
+        58,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        35,
+        5,
+        243,
+        216,
+        11,
+        61,
+        0,
+        1,
+        7,
+        0
+       ],
+       [
+        40,
+        7,
+        311,
+        830,
+        642,
+        149,
+        1,
+        28,
+        76,
+        1
+       ],
+       [
+        127,
+        26,
+        526,
+        660,
+        7221,
+        281,
+        5,
+        265,
+        215,
+        4
+       ],
+       [
+        511,
+        10,
+        406,
+        428,
+        293,
+        3764,
+        1,
+        18,
+        370,
+        0
+       ],
+       [
+        3,
+        0,
+        7,
+        56,
+        434,
+        83,
+        16532,
+        1,
+        29,
+        4
+       ],
+       [
+        3,
+        0,
+        29,
+        44,
+        179,
+        28,
+        0,
+        1990,
+        85,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        1,
+        13,
+        38,
+        0,
+        1,
+        310,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        13,
+        2,
+        0,
+        0,
+        1,
+        27
+       ]
+      ]
+     },
+     "binary_attack_vs_normal": {
+      "precision": 0.7796278973079721,
+      "recall": 0.9801636045265661,
+      "f1": 0.8684698036309745,
+      "roc_auc": 0.9780770519361951,
+      "false_positive_rate": 0.29838437288898895,
+      "flagged_fraction": 0.6519087693621173,
+      "n_normal": 35528,
+      "n_attack": 38263
+     }
+    }
+   }
+  }
+ }
+}
