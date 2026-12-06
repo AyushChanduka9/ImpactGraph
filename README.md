@@ -113,3 +113,6 @@ scripts/generate_sample_sboms.py       writes the 2 hand-authored sample SBOMs (
 
 Switching datasets: implement a `DatasetAdapter` returning a `NormalizedDataset` (see `adapters/rvce.py` for the
 contract); graph construction, validation and continuity checks need no changes.
+
+## Public dataset ML mode (UNSW-NB15)
+Optional: download the official UNSW-NB15 training/testing CSVs into `backend/data_public/unsw_nb15/` and train from the ML Detection page (tab "Public dataset"). See `docs/PUBLIC_DATASET_UNSW_NB15.md`. The files are not in the repository.

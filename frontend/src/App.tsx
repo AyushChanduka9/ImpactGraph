@@ -30,7 +30,7 @@ function Shell() {
       if (!window.confirm(`Reset the demo to the clean synthetic baseline?
 
 This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) and clears ${runs.length} stored simulation run(s). It cannot be undone.`)) return;
-      const r = await api.resetImports(); await api.clearSimulations(); await api.mlClearAlerts();
+      const r = await api.resetImports(); await api.clearSimulations(); await api.mlClearAlerts(); await api.publicClearAlerts();
       setResetMsg(`Reset done: ${r.removed.length} SBOM(s) removed; graph is ${r.graph.nodes} nodes / ${r.graph.edges} edges.`);
       reload(); setEpoch((e) => e + 1); setHandoff(null);
     } catch (e) { setResetMsg(`Reset failed: ${(e as Error).message}`); }

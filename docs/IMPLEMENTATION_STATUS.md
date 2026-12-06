@@ -83,3 +83,10 @@
 ## Post-freeze UI design pass
 - Frontend restyled (warm light theme, OKLCH tokens, Inter + JetBrains Mono self-hosted, single teal accent, 36px controls, quiet motion). Visual layer only: backend, API client, page logic and class names untouched; `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` added as frontend dependencies.
 - Verified: `tsc --noEmit` clean, production build OK, browser smoke 86/86 on a fresh stack. See `frontend/README.md` (Design system).
+
+## Post-freeze: UNSW-NB15 public dataset mode (2026-12-06)
+- Added a separate public ML mode (`backend/impactgraph/ml_public/`, `/api/ml/public/*`, "Public dataset (UNSW-NB15)" tab). Official train/test partition used in full (175,341 / 82,332 rows), SHA-256 verified before training, preprocessing fitted on train only, IF on benign train flows, RF on the 10 real categories. Synthetic ML, Monte Carlo, SBOM and mitigation code untouched; CICIDS2017 not used.
+- Measured on the held-out UNSW test partition: RF accuracy 0.722, macro-F1 0.511; IF F1 0.596, ROC-AUC 0.820. Weak classes (Analysis, Backdoor, DoS) and an 8,541-row train/test duplicate overlap are disclosed in `docs/PUBLIC_DATASET_UNSW_NB15.md`.
+- Public alerts are replays of held-out flows; no campus-scenario mapping; the analyst picks scenario and entry and must confirm; ML confidence is never a propagation probability.
+- Verified: backend 231 passed (201 + 30 new), `tsc` clean, production build OK, browser smoke 101/101 (86 + 15 public checks).
+- Not done: CICIDS2017 (deliberately deferred), flow-to-component mapping.

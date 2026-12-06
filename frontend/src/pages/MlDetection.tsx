@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { api } from "../api/client";
 import type { MlAlert, MlClassification, MlDetection, MlRecord, MlTriggerResult } from "../api/types";
-import { Card, Empty, ErrorBox, Spinner, Stat, num, pct, useAction, useAsync } from "../components/ui";
+import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, num, pct, useAction, useAsync } from "../components/ui";
 import { useCore } from "../data";
+import MlPublic from "./MlPublic";
 
 const PRESETS: Record<string, { label: string; attacks: { component_id: string; category: string; intensity: number }[] }> = {
   none: { label: "Normal baseline only (no injected attack)", attacks: [] },
@@ -16,7 +17,7 @@ const PRESETS: Record<string, { label: string; attacks: { component_id: string; 
   mismatch: { label: "Student-style attack on a database (no scenario applies)", attacks: [{ component_id: "db-lms", category: "suspicious_student_endpoint", intensity: 1 }] },
 };
 
-export default function MlDetectionPage() {
+function SyntheticMl() {
   const { scenarios } = useCore();
   const status = useAsync(() => api.mlStatus());
   const alerts = useAsync(() => api.mlAlerts());
@@ -40,8 +41,6 @@ export default function MlDetectionPage() {
 
   return (
     <>
-      <div className="pagehead"><h1>ML Detection</h1><p>Isolation Forest (anomaly detection) and Random Forest (attack classification) on <b>synthetic</b> per-component telemetry. Alerts are
-        <b> proposals</b>: nothing is marked compromised until you confirm a scenario, and ML confidence never feeds propagation probabilities.</p></div>
       <div className="grid g2">
         <Card title="1 · Models" right={<span className="tag warn">trained on SYNTHETIC data</span>}>
           {status.loading ? <Spinner /> : status.error ? <ErrorBox error={status.error} onRetry={status.reload} /> : !status.data?.trained ? (
@@ -118,6 +117,26 @@ export default function MlDetectionPage() {
             <p className="faint" style={{ fontSize: 12 }}>Hypothetical model output from the existing Monte Carlo engine. Open the run in Network Explorer (overlay) or compare mitigations on the Mitigation &amp; Risk page.</p>
           </div>)}
       </Card>
+    </>
+  );
+}
+
+type Mode = "synthetic" | "public";
+
+/** Dataset selection: the synthetic-campus mode (default, unchanged) and the separate public-dataset (UNSW-NB15) mode. */
+export default function MlDetectionPage() {
+  const [mode, setMode] = useState<Mode>("synthetic");
+  return (
+    <>
+      <div className="pagehead"><h1>ML Detection</h1>
+        {mode === "synthetic"
+          ? <p>Isolation Forest (anomaly detection) and Random Forest (attack classification) on <b>synthetic</b> per-component telemetry. Alerts are
+            <b> proposals</b>: nothing is marked compromised until you confirm a scenario, and ML confidence never feeds propagation probabilities.</p>
+          : <p>The same two model types trained on the <b>public UNSW-NB15 benchmark</b> (official train/test partition). Kept separate from the synthetic campus mode: different data, models, metrics and alerts.
+            Alerts are <b>proposals</b>; you choose any campus scenario and confirm it, and ML confidence never feeds propagation probabilities.</p>}
+      </div>
+      <Tabs<Mode> tabs={[["synthetic", "Synthetic campus"], ["public", "Public dataset (UNSW-NB15)"]]} value={mode} onChange={setMode} />
+      {mode === "synthetic" ? <SyntheticMl /> : <MlPublic />}
     </>
   );
 }

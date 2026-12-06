@@ -7,3 +7,4 @@ dist/
 .env
 backend/data_store/
 backend/model_store/
+backend/data_public/

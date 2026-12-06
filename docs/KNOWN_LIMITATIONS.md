@@ -17,7 +17,7 @@
 - Stale `:8000`/`:5173` dev processes from earlier sessions can serve old code; stop them before the demo.
 
 ## ML detection (Milestone 6)
-- Models are trained and evaluated on **synthetic** telemetry from one generator; reported metrics reflect the generator's assumptions, not real networks. UNSW-NB15 / CICIDS2017 were not used.
+- Models are trained and evaluated on **synthetic** telemetry from one generator; reported metrics reflect the generator's assumptions, not real networks. UNSW-NB15 is used only in the separate public mode (docs/PUBLIC_DATASET_UNSW_NB15.md: flow features, not campus telemetry, modest RF macro-F1 0.511); CICIDS2017 was not used.
 - Train and test share the same 107 node ids and the same generator; no unseen-node generalisation is measured. The Random Forest sees the node class, so it partly learns "which category fits which component".
 - Isolation Forest flags ~5% of normal telemetry (by design of contamination = 0.05) and benign spikes; every alert needs human review. Weak (stealthy) attacks are missed (recall ~0.75-0.86).
 - Alerts are stored in memory (lost on backend restart); trained models persist in `backend/model_store/`.

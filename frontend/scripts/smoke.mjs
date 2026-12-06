@@ -187,6 +187,45 @@ try {
   check("ML: trigger without confirmation is refused (400)", noconf.status === 400);
   noErrors("ML detection workflow");
   await api("DELETE", "/api/ml/alerts?confirm=true"); await api("DELETE", "/api/simulations?confirm=true");
+
+  // ---------- public dataset (UNSW-NB15) mode: separate models/metrics/alerts; same confirmation gate; analyst picks scenario + entry
+  const pst0 = (await api("GET", "/api/ml/public/status")).json;
+  if (!pst0.data_present) { console.log("SKIP  public-dataset mode checks: UNSW-NB15 files not present in", pst0.data_dir); }
+  else {
+    const synthBefore = (await api("GET", "/api/ml/models/status")).json;
+    await clickTab("Public dataset"); await sleep(800);
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => /^(Retrain on|Train on UNSW)/.test(b.textContent.trim())).click());
+    await waitFor(() => document.body.innerText.includes("Random Forest accuracy"), null, 180000);
+    const pst = (await api("GET", "/api/ml/public/status")).json, pm = pst.metrics;
+    const ptxt = await text("main");
+    check("Public ML: provenance + disclaimers shown (public data, CICIDS2017 not used)", ptxt.includes("UNSW-NB15") && ptxt.includes("CICIDS2017 was not used") && ptxt.includes("not comparable to the synthetic"));
+    check("Public ML: official partition row counts shown (175,341 / 82,332)", ptxt.includes("175,341") && ptxt.includes("82,332"));
+    check("Public ML: UI Random Forest accuracy == API metric", (await stat("Random Forest accuracy"))?.v === (pm.random_forest.accuracy * 100).toFixed(1) + "%", `${(pm.random_forest.accuracy * 100).toFixed(1)}%`);
+    check("Public ML: UI macro-F1 and Isolation Forest F1 == API", (await stat("Random Forest macro-F1"))?.v === pm.random_forest.macro_f1.toFixed(3) && (await stat("Isolation Forest F1"))?.v === pm.isolation_forest.f1.toFixed(3));
+    check("Public ML: confusion matrix totals the 82,332 test flows and lists all 10 categories", pm.random_forest.confusion_matrix.rows_true_cols_predicted.flat().reduce((a, b) => a + b, 0) === 82332 && ["Fuzzers", "Reconnaissance", "Worms", "Shellcode"].every((c) => ptxt.includes(c)));
+    const synthAfter = (await api("GET", "/api/ml/models/status")).json;
+    check("Public ML: synthetic models/metrics untouched by public training", synthAfter.trained_at === synthBefore.trained_at && synthAfter.metrics.random_forest.macro_f1 === synthBefore.metrics.random_forest.macro_f1);
+    await setInput("Flows", "60"); await clickBtn("Replay flows"); await waitFor(() => document.body.innerText.includes("alert(s) from 60 flows"), null, 60000);
+    const pal = (await api("GET", "/api/ml/public/alerts")).json;
+    check("Public ML: replay created alerts, none mapped to a campus scenario, none simulated", pal.length > 0 && pal.every((a) => a.recommended_scenario === null && a.status === "pending_review" && a.simulation_id === null && a.campus_mapping === null) && (await api("GET", "/api/simulations")).json.length === 0);
+    check("Public ML: alerts show public UNSW categories (not campus categories)", pal.every((a) => ["Normal", "Analysis", "Backdoor", "DoS", "Exploits", "Fuzzers", "Generic", "Reconnaissance", "Shellcode", "Worms"].includes(a.predicted_category)));
+    await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Review…").click()); await sleep(300);
+    const launchDisabled = () => page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.startsWith("Launch Monte Carlo")).disabled);
+    check("Public ML: launch disabled until scenario, entry and confirmation are all given", await launchDisabled());
+    await setInput("Campus scenario", "sc-student-device"); await setInput("Entry component", "stu-ep-byod"); await sleep(200);
+    check("Public ML: still disabled without the confirmation tick", await launchDisabled());
+    const noconfP = await api("POST", `/api/ml/public/alerts/${pal.find((a) => a.trigger_eligible).alert_id}/trigger`, { scenario_id: "sc-student-device", entry_node: "stu-ep-byod" });
+    check("Public ML: trigger without confirmation is refused (400)", noconfP.status === 400);
+    await page.evaluate(() => document.querySelector(".card.inset .chk input[type=checkbox]").click()); await sleep(200);
+    check("Public ML: enabled after confirmation", !(await launchDisabled()));
+    await clickBtn("Launch Monte Carlo"); await waitFor(() => document.body.innerText.includes("Simulation launched from public-dataset alert"), null, 60000);
+    const psims = (await api("GET", "/api/simulations")).json;
+    check("Public ML: exactly one stored run, scenario sc-student-device (analyst-chosen)", psims.length === 1 && psims[0].scenario_id === "sc-student-device", JSON.stringify(psims.map((x) => x.scenario_id)));
+    check("Public ML: displayed expected-compromised equals the stored run", (await stat("Expected compromised"))?.v === psims[0].expected_compromised_components.toFixed(2));
+    noErrors("Public dataset ML mode");
+    await api("DELETE", "/api/ml/public/alerts?confirm=true"); await api("DELETE", "/api/simulations?confirm=true");
+    await clickTab("Synthetic campus"); await sleep(300);
+  }
   await nav("Attack Simulator");
 
   // ---------- invalid input handling

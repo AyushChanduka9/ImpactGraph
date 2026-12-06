@@ -183,3 +183,39 @@ export interface MlStatus {
     random_forest: { accuracy: number; macro_f1: number; per_class: Record<string, { precision: number; recall: number; f1: number; support: number }>; confusion_matrix: { labels: string[]; rows_true_cols_predicted: number[][] } } };
 }
 export interface MlTriggerResult { alert: MlAlert; simulation_id: string; scenario_id: string; entry_point: { node: string; initial_probability: number }; summary: { expected_compromised_components: number; probability_reach_critical_asset: number; expected_impact_score: number } }
+
+// ---- public dataset ML mode (UNSW-NB15); separate from the synthetic-campus Ml* types
+export interface PublicBinaryMetrics { precision: number; recall: number; f1: number; roc_auc: number; false_positive_rate: number; flagged_fraction: number; n_normal: number; n_attack: number }
+export interface PublicIfMetrics extends PublicBinaryMetrics { detection_rate_by_category: Record<string, number> }
+export interface PublicRfMetrics {
+  accuracy: number; macro_f1: number; weighted_f1: number; macro_roc_auc_ovr: number; roc_auc_ovr_by_category: Record<string, number>;
+  per_category: Record<string, { precision: number; recall: number; f1: number; support: number }>;
+  confusion_matrix: { labels: string[]; rows_true_cols_predicted: number[][] }; binary_attack_vs_normal: PublicBinaryMetrics;
+}
+export interface PublicMetrics {
+  data: string; isolation_forest: PublicIfMetrics; random_forest: PublicRfMetrics;
+  deduplicated_test: { note: string; rows_kept: number; rows_removed: number; isolation_forest: PublicIfMetrics; random_forest: PublicRfMetrics };
+}
+export interface PublicFile { file: string; present: boolean; size_bytes?: number; recorded_sha256: string; sha256?: string; matches_recorded?: boolean }
+export interface PublicStatus {
+  dataset: string; synthetic: false; data_present: boolean; data_dir: string; categories: string[]; trained: boolean; trained_at?: string; contamination?: number; seed?: number;
+  source: { name: string; page: string; files_location: string; licence_note: string; citation: string[] };
+  files: Record<string, PublicFile>;
+  provenance?: { note: string; dataset: string; download_date_recorded: string; files: Record<string, PublicFile> };
+  dataset_summary?: { train_rows: number; test_rows: number; train_class_counts: Record<string, number>; test_class_counts: Record<string, number>; benign_train_rows_for_isolation_forest: number;
+    raw_feature_columns: number; excluded_a_priori: string[]; numeric_features_used: number; categorical_features_used: string[]; encoded_feature_count_random_forest: number;
+    encoded_feature_count_isolation_forest: number; test_only_category_values: Record<string, string[]>; test_rows_duplicated_in_train: number; sampling: string };
+  timing_seconds?: { data_load: number; isolation_forest_train: number; random_forest_train: number; isolation_forest_inference_test: number; random_forest_inference_test: number;
+    inference_ms_per_1000_flows: { isolation_forest: number; random_forest: number } };
+  hyperparameters?: { tuning: string };
+  metrics?: PublicMetrics;
+}
+export interface PublicAlert {
+  alert_id: string; source: string; public_dataset: string; flow_id: number; flow_summary: Record<string, number | string>;
+  anomaly_score: number; anomaly_flag: boolean; predicted_category: string; confidence: number; top_probabilities: Record<string, number>; meets_review_threshold: boolean;
+  ground_truth_category: string | null; correct: boolean | null; ground_truth_note: string; recommended_scenario: null; trigger_eligible: boolean; trigger_reason: string;
+  status: string; simulation_id: string | null; campus_mapping: { scenario_id: string; entry_node: string; chosen_by: string; initial_probability: number } | null; disclaimer: string;
+}
+export interface PublicReplayResult { flows_replayed: number; true_attack_flows_in_sample: number; alerts_created: number; alerts_correct_category: number; alerts: PublicAlert[]; note: string }
+export interface PublicTriggerResult { alert: PublicAlert; simulation_id: string; scenario_id: string; entry_point: { node: string; initial_probability: number };
+  summary: { expected_compromised_components: number; probability_reach_critical_asset: number; expected_impact_score: number } }

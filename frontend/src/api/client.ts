@@ -1,6 +1,7 @@
 import type {
   Admissibility, CompareResult, Control, DatasetInfo, GraphData, ReactiveAction, ReactiveCfg, EntryPoint, Scenario, SbomListItem,
   SbomRecord, SbomSample, SbomUploadResponse, SimListItem, SimRequest, SimResult, MlRecord, MlDetection, MlClassification, MlAlert, MlStatus, MlTriggerResult,
+  PublicStatus, PublicReplayResult, PublicAlert, PublicTriggerResult,
 } from "./types";
 
 /** Error carrying the backend's HTTP status and a human-readable detail (FastAPI `detail`, string or structured). */
@@ -65,5 +66,13 @@ export const api = {
   mlAlerts: () => req<MlAlert[]>("GET", "/api/ml/alerts"),
   mlClearAlerts: () => req<{ cleared: number }>("DELETE", "/api/ml/alerts?confirm=true"),
   mlTrigger: (id: string, b: { confirm: boolean; trials: number; seed: number }) => req<MlTriggerResult>("POST", `/api/ml/alerts/${id}/trigger`, b),
+  // public dataset mode (UNSW-NB15)
+  publicStatus: () => req<PublicStatus>("GET", "/api/ml/public/status"),
+  publicTrain: (contamination: number) => req<{ trained: boolean }>("POST", "/api/ml/public/train", { contamination }),
+  publicReplay: (b: { n_flows: number; seed: number; attack_fraction: number | null; min_confidence: number }) => req<PublicReplayResult>("POST", "/api/ml/public/alerts/generate", b),
+  publicAlerts: () => req<PublicAlert[]>("GET", "/api/ml/public/alerts"),
+  publicClearAlerts: () => req<{ cleared: number }>("DELETE", "/api/ml/public/alerts?confirm=true"),
+  publicTrigger: (id: string, b: { confirm: boolean; scenario_id: string; entry_node: string; trials: number; seed: number }) =>
+    req<PublicTriggerResult>("POST", `/api/ml/public/alerts/${id}/trigger`, b),
   admissibility: (relationships: string[], nodes: string[] = []) => req<Admissibility>("POST", "/api/mitigations/admissibility", { relationships, nodes }),
 };
