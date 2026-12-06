@@ -30,7 +30,7 @@ export function heat(p: number): string { // probability 0..1 -> warm grey to re
 }
 
 /** attack-path highlight: darker than INK.path so it reads on the light canvas */
-const PATH = "#c29a0e";
+const PATH = INK.path;
 export const CY_STYLE: any[] = [
   { selector: "node", style: { label: "data(label)", color: INK.text, "font-size": 9, "text-valign": "bottom", "text-margin-y": 3, "min-zoomed-font-size": 7,
       "background-color": "data(color)", shape: "data(shape)", width: "mapData(crit, 1, 5, 20, 34)", height: "mapData(crit, 1, 5, 20, 34)", "border-width": 1, "border-color": INK.canvas,
@@ -51,7 +51,7 @@ export const CY_STYLE: any[] = [
   { selector: "node.search", style: { "border-width": 4, "border-color": INK.text, "border-style": "solid" } },
   { selector: "node.imported", style: { "border-width": 3.5, "border-color": NODE_COLOR.software_dependency, "border-style": "solid", "underlay-color": NODE_COLOR.software_dependency, "underlay-opacity": 0.3, "underlay-padding": 6 } },
   { selector: "node.heat", style: { "background-color": "data(heatColor)" } },
-  { selector: "node.comp", style: { "background-color": INK.danger, "border-color": "#f8a49d", "border-width": 2.5, "border-style": "solid", "underlay-color": INK.danger, "underlay-opacity": 0.35, "underlay-padding": 6, opacity: 1 } },
+  { selector: "node.comp", style: { "background-color": INK.danger, "border-color": INK.compBorder, "border-width": 2.5, "border-style": "solid", "underlay-color": INK.danger, "underlay-opacity": 0.35, "underlay-padding": 6, opacity: 1 } },
   { selector: "node.exposed", style: { "background-color": INK.exposed, opacity: 0.95 } },
   { selector: "node.safe", style: { opacity: 0.35 } },
   { selector: "node.entry", style: { "border-color": INK.text, "border-width": 3, "border-style": "double" } },

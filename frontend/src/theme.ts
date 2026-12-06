@@ -1,14 +1,14 @@
 /** Canvas / chart colours. Cytoscape and SVG chart attributes cannot read the CSS OKLCH tokens in styles.css, so these are the hex
- *  equivalents (sRGB, computed from the same OKLCH values). Keep in step with :root in styles.css. */
+ *  equivalents (sRGB, computed from the same OKLCH values). Keep in step with :root in styles.css (dark, landing-matched theme). */
 export const INK = {
-  text: "#25211d", muted: "#59544f", axis: "#75716b", grid: "#e6e4e0", canvas: "#f8f7f4", card: "#fdfcfa", line: "#dad7d2",
-  danger: "#d73431", warn: "#da950b", ok: "#389560", accent: "#007373", critical: "#e06623", path: "#debb19",
-  zoneFill: "#f2f0ec", zoneLine: "#dad7d2", zoneText: "#59544f", extZoneFill: "#f9ebe9", extZoneLine: "#d7b4b1",
-  safe: "#d3d1cb", exposed: "#de9c31", heatLow: [225, 222, 215], heatHigh: [215, 52, 49],
+  text: "#e6e8eb", muted: "#a0a5ab", axis: "#7b8187", grid: "#23272c", canvas: "#0b0f13", card: "#101419", line: "#2a2e34",
+  danger: "#f3625d", warn: "#e9b452", ok: "#5ccb89", accent: "#75caf2", critical: "#ee8545", path: "#edcc48",
+  zoneFill: "#14171d", zoneLine: "#33383f", zoneText: "#a0a5ab", extZoneFill: "#2b1614", extZoneLine: "#733a36",
+  safe: "#43484e", exposed: "#eca851", heatLow: [49, 54, 60], heatHigh: [243, 98, 93], blue: "#61a3e6", compBorder: "#febab4",
 };
 /** Recharts tooltip box: same surface and hairline as cards. */
-export const TOOLTIP = { contentStyle: { background: INK.card, border: `1px solid ${INK.line}`, borderRadius: 6, fontSize: 12, color: INK.text } };
-/** Mitigation strategy colours (data encoding, one hue each). */
+export const TOOLTIP = { contentStyle: { background: INK.card, border: `1px solid ${INK.line}`, borderRadius: 2, fontSize: 12, color: INK.text }, itemStyle: { color: INK.text }, labelStyle: { color: INK.muted } };
+/** Mitigation strategy colours (data encoding, one hue each; lifted for the dark canvas). */
 export const STRATEGY_COLOR: Record<string, string> = {
-  no_mitigation: "#d73431", baseline_controls: "#da950b", candidate_preventive: "#3772bb", reactive_containment: "#8059bb", combined: "#389560",
+  no_mitigation: "#f3625d", baseline_controls: "#e9b452", candidate_preventive: "#61a3e6", reactive_containment: "#a58de6", combined: "#5ccb89",
 };

@@ -16,7 +16,7 @@ function Confusion({ labels, rows }: { labels: string[]; rows: number[][] }) {
           return <tr key={labels[i]}><td><b>{labels[i]}</b> <span className="faint">n={tot}</span></td>{r.map((v, j) => {
             const f = v / tot;
             return <td key={j} className="num" title={`${labels[i]} → ${labels[j]}: ${v} (${(f * 100).toFixed(1)}% of row)`}
-              style={{ background: `color-mix(in oklch, var(--accent) ${Math.round(f * 75)}%, transparent)`, color: f > 0.55 ? "oklch(0.985 0.004 85)" : undefined }}>{v}</td>;
+              style={{ background: `color-mix(in oklch, var(--accent) ${Math.round(f * 75)}%, transparent)`, color: f > 0.55 ? "var(--on-ink)" : undefined }}>{v}</td>;
           })}</tr>;
         })}</tbody></table>
     </div>

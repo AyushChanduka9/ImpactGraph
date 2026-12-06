@@ -216,6 +216,8 @@ try {
     const pal = (await api("GET", "/api/ml/public/alerts")).json;
     check("Public ML: replay created alerts, none mapped to a campus scenario, none simulated", pal.length > 0 && pal.every((a) => a.recommended_scenario === null && a.status === "pending_review" && a.simulation_id === null && a.campus_mapping === null) && (await api("GET", "/api/simulations")).json.length === 0);
     check("Public ML: alerts show public UNSW categories (not campus categories)", pal.every((a) => ["Normal", "Analysis", "Backdoor", "DoS", "Exploits", "Fuzzers", "Generic", "Reconnaissance", "Shellcode", "Worms"].includes(a.predicted_category)));
+    // the alerts table reloads after the replay summary appears: wait for it
+    await waitFor(() => [...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Review…"), null, 15000);
     await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Review…").click()); await sleep(300);
     const launchDisabled = () => page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.startsWith("Launch Monte Carlo")).disabled);
     check("Public ML: launch disabled until scenario, entry and confirmation are all given", await launchDisabled());
@@ -286,7 +288,7 @@ try {
   await setInput("Scenario", "sc-student-device"); await setInput("Trials", 2000);
   await clickBtn("Run comparison"); check("Mitigation: comparison table appears", await waitFor(() => document.querySelector("main")?.innerText.toLowerCase().includes("strategy table"), null, 30000));
   const cmp = (await api("POST", "/api/mitigations/compare", { scenario_id: "sc-student-device", trials: 2000, seed: 42, reactive: { detection_delay: 2, response_delay: 1, isolation_delay: 1, detection_probability: 1, trigger: { type: "first_compromise" } } })).json;
-  const cells = await page.evaluate(() => [...document.querySelectorAll("table")].find((t) => t.innerText.includes("E[compromised]"))?.querySelectorAll("tbody tr") ? [...[...document.querySelectorAll("table")].find((t) => t.innerText.includes("E[compromised]")).querySelectorAll("tbody tr")].map((r) => [...r.querySelectorAll("td")].map((c) => c.innerText.split("\n")[0])) : []);
+  const cells = await page.evaluate(() => [...document.querySelectorAll("table")].find((t) => t.textContent.includes("E[compromised]"))?.querySelectorAll("tbody tr") ? [...[...document.querySelectorAll("table")].find((t) => t.textContent.includes("E[compromised]")).querySelectorAll("tbody tr")].map((r) => [...r.querySelectorAll("td")].map((c) => c.innerText.split("\n")[0])) : []);
   const names = ["No mitigation", "Baseline controls", "Candidate preventive", "Reactive containment", "Combined"];
   let ok = cells.length === 5;
   for (const [i, s] of cmp.strategies.entries()) {

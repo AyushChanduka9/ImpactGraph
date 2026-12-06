@@ -1,7 +1,7 @@
 # ImpactGraph frontend (Milestone 4)
 
-React 18 + Vite + TypeScript, Cytoscape.js (network graphs), Recharts (charts), plain CSS (warm light theme, OKLCH tokens, see "Design system" below). No state library, no router
-(hash-based page switch). **Every number shown comes from the FastAPI backend; the frontend computes nothing about risk.**
+React 18 + Vite + TypeScript, Cytoscape.js (network graphs), Recharts (charts), plain CSS (dark theme matched to the landing page, OKLCH tokens, see "Design system" below). No state library, no router
+(hash routing: `#home` landing, `#<page>` dashboard, anything else a 404 screen). **Every number shown comes from the FastAPI backend; the frontend computes nothing about risk.**
 
 ```powershell
 cd frontend
@@ -21,14 +21,18 @@ src/
   pages/              Overview, Explorer, Simulator, SupplyChain, Mitigation
 ```
 
-## Design system (visual pass after the release freeze; no behaviour change)
-- **Tokens:** `src/styles.css` `:root` (OKLCH neutrals with a warm cast, one teal accent, semantic ok/warn/danger for data meaning only). `src/theme.ts` holds the
-  hex equivalents for Cytoscape and Recharts, which cannot read OKLCH/CSS variables. Change a colour in both places.
-- **Type:** Inter Variable (optical sizing) and JetBrains Mono Variable, self-hosted via `@fontsource-variable/*` (works offline). Six sizes: 11 / 12 / 13 / 15 / 20 / 28; weights 300-600;
-  negative tracking on display sizes only.
-- **Controls:** 36px buttons and inputs (32px `.small`), one 6px radius; primary = near-black, secondary = transparent with a hairline border; at most one primary button per screen state.
+## Design system (visual layer only; no behaviour change)
+- **Landing + 404:** `src/pages/Landing.tsx`, `src/landing.css`. Full-viewport background video served from `public/landing-bg.mp4` (no overlay),
+  white Geist Mono type, gradient hero text. The pixel graph mark (`Mark`) is shared with the dashboard sidebar.
+- **Dashboard tokens:** `src/styles.css` `:root`, matched to the landing page: near-black blue-grey neutrals, white for active state and primary
+  buttons, one sky-blue accent for links, focus and pills, semantic ok/warn/danger for data meaning only. `src/theme.ts` holds the hex equivalents
+  for Cytoscape and Recharts, which cannot read OKLCH/CSS variables. Change a colour in both places.
+- **Type:** Geist Mono Variable for headings, labels, nav, tabs, buttons and figures; Inter Variable for running text. All self-hosted via
+  `@fontsource-variable/*` (works offline). Sizes 11 / 12 / 13 / 15 / 22 / 28; page titles use the landing's white-to-faded gradient.
+- **Shape:** square 2-3px corners, 1px hairlines, 36px controls (32px `.small`); primary = white fill with dark text.
+- **Sidebar:** 60px icon rail that expands over the page on hover or keyboard focus.
 - **Motion:** 0.24s fade with 4px rise on page entry, 0.15s hover transitions; disabled under `prefers-reduced-motion`.
-- Class names and button/tab text are unchanged (the browser smoke suite selects on them): 86/86 checks pass.
+- Class names and button/tab text are unchanged (the browser smoke suite selects on them): 104/104 checks pass.
 
 ## Backend endpoints used
 GET `/health`, `/api/dataset`, `/api/graph`, `/api/scenarios`, `/api/controls`, `/api/reactive-actions`, `/api/simulations` (list),
