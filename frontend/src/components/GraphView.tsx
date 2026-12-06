@@ -159,6 +159,87 @@ const GraphView = forwardRef<GraphHandle, GraphViewProps>(function GraphView(pro
 
   useEffect(() => { cyRef.current?.fit(undefined, 30); }, [props.fitToken]);
 
-  return <div ref={box} className="cy" style={{ height: props.height ?? 640 }} />;
+  // full screen: the real Fullscreen API on the frame, with a CSS fallback (fixed overlay) where the API is unavailable
+  const frame = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState<"off" | "api" | "css">("off");
+  useEffect(() => {
+    const on = () => { if (!document.fullscreenElement) setFull((f) => (f === "api" ? "off" : f)); };
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  useEffect(() => {
+    if (full !== "css") return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setFull("off"); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [full]);
+  const enterFull = async () => {
+    // some embedded browsers accept the request but never settle it: fall back to covering the window after 400 ms
+    const req = frame.current?.requestFullscreen?.();
+    const ok = req ? await Promise.race([req.then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), 400))]) : false;
+    setFull(ok && document.fullscreenElement ? "api" : "css");
+  };
+  const exitFull = () => { if (document.fullscreenElement) void document.exitFullscreen(); setFull("off"); };
+  const zones = useMemo(() => { const used = new Set(data.nodes.map((n) => n.zone)); return data.zones.filter((z) => used.has(z.id)); }, [data]);
+  const jumpZone = (id: string) => { const cy = cyRef.current; const z = cy?.getElementById(`zone:${id}`); if (cy && z && z.nonempty()) cy.animate({ fit: { eles: z, padding: 60 } }, { duration: 300 }); };
+  const go = (id: string) => {
+    cb.current.onSelect?.({ kind: "node", id });
+    const cy = cyRef.current; const n = cy?.getElementById(id);
+    if (cy && n && n.nonempty()) cy.animate({ center: { eles: n }, zoom: Math.max(cy.zoom(), 1.2) }, { duration: 250 });
+  };
+  const isFull = full !== "off";
+  const selNode = isFull && selected?.kind === "node" ? data.nodes.find((n) => n.id === selected.id) : undefined;
+  const selEdge = isFull && selected?.kind === "edge" ? data.edges.find((e) => e.id === selected.id) : undefined;
+  const nodeName = (id: string) => data.nodes.find((n) => n.id === id)?.name ?? id;
+  const neighbours = useMemo(() => {
+    if (!selNode) return [];
+    const byId = new Map(data.nodes.map((n) => [n.id, n]));
+    const out = new Map<string, { id: string; name: string; dir: string; rel: string }>();
+    for (const e of data.edges) {
+      if (e.source === selNode.id && byId.has(e.target)) out.set(e.target, { id: e.target, name: byId.get(e.target)!.name, dir: "→", rel: EDGE_STYLE[e.type].label.replace(" (consumer → package)", "") });
+      else if (e.target === selNode.id && byId.has(e.source) && !out.has(e.source)) out.set(e.source, { id: e.source, name: byId.get(e.source)!.name, dir: "←", rel: EDGE_STYLE[e.type].label.replace(" (consumer → package)", "") });
+    }
+    return [...out.values()];
+  }, [selNode, data]);
+
+  return (
+    <div ref={frame} className={`graphframe ${isFull ? "full" : ""} ${full === "css" ? "fallback" : ""}`}>
+      <div ref={box} className="cy" style={{ height: isFull ? "100%" : props.height ?? 640 }} />
+      <div className="gtools">
+        {isFull ? <>
+          <button className="btn small" onClick={exitFull} title="Exit full screen (Esc)">
+            <svg className="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>Exit full screen</button>
+          <button className="btn small" onClick={() => cyRef.current?.fit(undefined, 30)}>Fit</button>
+          <select aria-label="Jump to zone" value="" onChange={(e) => { if (e.target.value) jumpZone(e.target.value); }}>
+            <option value="">Jump to zone…</option>
+            {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+          </select>
+        </> : (
+          <button className="btn small" onClick={enterFull} title="Full screen">
+            <svg className="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>Full screen</button>
+        )}
+      </div>
+      {selEdge && (
+        <div className="gpanel">
+          <div className="ch"><b>{EDGE_STYLE[selEdge.type].label.replace(" (consumer → package)", "")}</b><button className="btn small" onClick={() => cb.current.onSelect?.(null)}>close</button></div>
+          <div className="faint">Relationship between two components</div>
+          <div className="gnb">
+            <h3>From</h3><button className="gnbrow" onClick={() => go(selEdge.source)}><span>{nodeName(selEdge.source)}</span></button>
+            <h3>To</h3><button className="gnbrow" onClick={() => go(selEdge.target)}><span>{nodeName(selEdge.target)}</span></button>
+          </div>
+        </div>
+      )}
+      {selNode && (
+        <div className="gpanel">
+          <div className="ch"><b>{selNode.name}</b><button className="btn small" onClick={() => cb.current.onSelect?.(null)}>close</button></div>
+          <div className="faint">{selNode.type.replace(/_/g, " ")} · {zones.find((z) => z.id === selNode.zone)?.name ?? selNode.zone} · criticality {selNode.criticality}</div>
+          <div className="gnb">
+            <h3>Connected components ({neighbours.length})</h3>
+            {neighbours.map((n) => <button key={n.id} className="gnbrow" onClick={() => go(n.id)}><span>{n.dir} {n.name}</span><small>{n.rel}</small></button>)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 });
 export default GraphView;
