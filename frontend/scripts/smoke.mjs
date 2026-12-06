@@ -66,7 +66,7 @@ try {
   await page.click(".lp-enter"); await page.waitForSelector(".side", { timeout: 15000 }).catch(() => {});
   check("landing entry opens the dashboard", await page.evaluate(() => !!document.querySelector(".side") && location.hash === "#overview"));
   await page.goto(BASE + "/#no-such-page", { waitUntil: "domcontentloaded" }); await sleep(800);
-  check("unknown route shows the 404 screen with a way back", await page.evaluate(() => document.querySelector(".lp h1")?.textContent === "404" && !!document.querySelector(".lp a[href='#overview']")));
+  check("unknown route shows the 404 screen with a way back", await page.evaluate(() => document.querySelector(".lp-eyebrow")?.textContent.includes("404") && !!document.querySelector(".lp a[href='#overview']")));
   await page.goto(BASE + "/#overview", { waitUntil: "networkidle0" }); await page.waitForSelector(".side .nav", { timeout: 15000 }).catch(() => {});
   check("app shell renders (no blank screen)", (await text("body")).length > 200 && (await text(".side")).includes("Overview"));
   for (const [label, h1] of [["Overview", "Overview"], ["Network Explorer", "Network Explorer"], ["Attack Simulator", "Attack Simulator"], ["Supply Chain", "Supply Chain"], ["Mitigation & Risk", "Mitigation & Risk Analysis"], ["ML Detection", "ML Detection"]]) {

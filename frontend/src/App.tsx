@@ -8,6 +8,7 @@ import SupplyChain from "./pages/SupplyChain";
 import Mitigation from "./pages/Mitigation";
 import MlDetection from "./pages/MlDetection";
 import { Landing, Mark, NotFound } from "./pages/Landing";
+import NetworkBackdrop from "./components/NetworkBackdrop";
 
 const PAGES = [
   ["overview", "Overview"], ["explorer", "Network Explorer"], ["simulator", "Attack Simulator"], ["supply", "Supply Chain"], ["mitigation", "Mitigation & Risk"], ["ml", "ML Detection"],
@@ -49,8 +50,9 @@ This removes ${boms.length} imported SBOM(s) (${imported} imported graph nodes) 
   const go = (p: PageId, h?: { scenario_id?: string; entry?: string }) => { setHandoff(h ?? null); setPage(p); };
   return (
     <div className="app">
+      <NetworkBackdrop mode="still" className="app-canvas" />
       <div className="siderail"><aside className="side">
-        <a className="brand" href="#home" title="Back to the landing page"><Mark /><b>impactgraph</b><small>cyber-risk simulation</small></a>
+        <a className="brand" href="#home" title="Back to the landing page"><Mark /><b>ImpactGraph</b><small>cyber-risk simulation</small></a>
         {PAGES.map(([id, label]) => <button key={id} className={`nav ${page === id ? "on" : ""}`} title={label} onClick={() => go(id)}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{label}</button>)}
         <div className="sidefoot">
           <div><span className={`dot ${health.startsWith("API v") ? "ok" : "bad"}`} />{health}</div>
