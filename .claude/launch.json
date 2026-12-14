@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:\\Users\\ayush\\Desktop\\ImpactGraph_Claude\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "impactgraph.api.main:app", "--port", "8000"],
+      "cwd": "C:\\Users\\ayush\\Desktop\\ImpactGraph_Claude\\backend",
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "C:\\Users\\ayush\\Desktop\\ImpactGraph_Claude\\frontend",
+      "port": 5173
+    }
+  ]
+}

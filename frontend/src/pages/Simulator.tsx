@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api/client";
 import type { EntryPoint, PathResult, ReactiveCfg, SimRequest, SimResult } from "../api/types";
+import CutLinksAlert from "../components/CutLinks";
 import GraphView, { Selection } from "../components/GraphView";
 import { EdgeInspector, NodeInspector } from "../components/Inspector";
 import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, fmtSec, num, pct, useAction } from "../components/ui";
@@ -153,6 +154,7 @@ function Results({ res }: { res: SimResult }) {
         <Stat label="Devices affected (upper bound)" value={Math.round(s.expected_devices_affected).toLocaleString()} sub={`P(any entry) ${pct(s.probability_any_entry_compromised)}`} />
         <Stat label="Execution time" value={fmtSec(res.timing.total_seconds)} sub={`${res.timing.ms_per_trial.toFixed(3)} ms/trial · ${res.timing.transitions} transitions`} />
       </div>
+      <CutLinksAlert res={res} onPick={(id) => pick(id, "edge")} />
       <div className="split">
         <div className="col">
           <div className="row"><Tabs tabs={[["state", "Risk state"], ["heat", "Probability heat"], ["replay", "Trial replay"], ["path", "Attack path"]]} value={view} onChange={setView} /></div>

@@ -188,3 +188,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 option { color: oklch(0.24 0.03 255); background: #fff; }
+
+/* "links to cut" containment alert (same amber tone as .banner, readable on the dark theme) */
+.cutalert { background: oklch(0.8 0.1 80 / .08); border: 1px solid oklch(0.8 0.1 80 / .35); border-radius: var(--radius); padding: 10px 12px; }
+.cutalert.info { background: var(--accent-soft); border-color: var(--accent-line); }
+.cutalert > .row b:first-child { color: oklch(0.86 0.09 85); }

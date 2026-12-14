@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Toolti
 import { api } from "../api/client";
 import type { Admissibility, CompareResult, ReactiveCfg, SimResult } from "../api/types";
 import { Card, Empty, ErrorBox, Spinner, Stat, Tabs, num, pct, useAction } from "../components/ui";
+import CutLinksAlert from "../components/CutLinks";
 import { useCore } from "../data";
 import { INK, STRATEGY_COLOR, TOOLTIP } from "../theme";
 import { DEFAULT_REACTIVE, ReactiveForm } from "./Simulator";
@@ -103,6 +104,7 @@ function Containment({ scenarioId, trials, seed, rc }: { scenarioId: string; tri
     {!r && !run.busy && <Empty>No data yet.</Empty>}
     {r && <div className="col" style={{ marginTop: 8 }}>
       <div className={res!.availability.continuity.admissible ? "banner ok" : "err"}>{res!.availability.continuity.explanation} ({res!.availability.continuity.hard_rules_satisfied}/{res!.availability.continuity.hard_rules_total} hard rules, {res!.availability.continuity.legitimate_paths_preserved}/{res!.availability.continuity.legitimate_paths_total} legitimate paths, {res!.availability.continuity.cut_relationships} relationships cut)</div>
+      <CutLinksAlert res={res!} />
       {r.actions.map((a) => <details key={a.id} className="card"><summary><b>{a.name}</b> <span className="faint mono">{a.id}</span> — blocks <b>{a.blocked_relationships.length}</b> relationships, kept <b>{a.kept_for_continuity_count}</b> · eff {a.effectiveness} · cost {a.implementation_cost} · ops {a.operational_impact}</summary>
         <div className="faint">scope: {a.scope_nodes.length} nodes · {a.candidate_relationships} candidate relationships</div>
         {a.kept_for_continuity.length > 0 ? <div className="scroll" style={{ maxHeight: 200 }}><table><thead><tr><th>Relationship not cut</th><th>Reason</th></tr></thead><tbody>{a.kept_for_continuity.map((k) => <tr key={k.relationship}><td className="mono">{k.relationship}</td><td>{k.reason}</td></tr>)}</tbody></table></div> : <div className="faint">nothing had to be kept</div>}
